@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="Tortoise Collective">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#1b4332">
-    <link rel="apple-touch-icon" href="Tortoise_collective logo NEW EDITION.png">
-    <link rel="icon" href="Tortoise_collective logo NEW EDITION.png">
+    <link rel="apple-touch-icon" href="Tortoise_collective%20logo%20NEW%20EDITION.png">
+    <link rel="icon" href="Tortoise_collective%20logo%20NEW%20EDITION.png">
     <link rel="manifest" href="manifest.json">
     <style>
         :root {
@@ -99,7 +99,7 @@
         .invoice-highlight { box-shadow: 0 0 0 3px var(--gold); }
         .inv-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
         .inv-brand { display: flex; align-items: center; gap: 10px; }
-        .inv-logo { width: 60px; height: 60px; object-fit: contain; }
+        .inv-logo { width: 60px; height: 60px; object-fit: contain; border-radius: 50%; border: 1.5px solid var(--gold); padding: 2px; background: #fff; flex-shrink: 0; }
         .inv-brand-text h3 { margin: 0; font-size: 17px; color: var(--primary); letter-spacing: 0.5px; }
         .inv-brand-text p { margin: 2px 0; font-size: 11px; color: #64748b; }
         .inv-meta { text-align: right; flex-shrink: 0; }
@@ -145,595 +145,599 @@
             #printWrapper .inv-table { margin: 15px 0 auto 0 !important; }
         }
         #printWrapper { display: none; }
-   /* Custom Branded Splash Screen (iPhone, Android & PC) */
-#splashScreen {
-  position: fixed;
-  inset: 0;
-  background: linear-gradient(135deg, #1b4332, #081c15);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 99999;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
-}
-#splashScreen.hide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-#splashScreen img {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 2.5px solid #c59b27;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-  animation: splashLogoPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-#splashScreen .splash-title {
-  color: #ffffff;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  margin-top: 16px;
-  opacity: 0;
-  animation: splashTextFade 0.6s ease 0.25s forwards;
-}
-#splashScreen .splash-sub {
-  color: #c59b27;
-  font-size: 12px;
-  margin-top: 5px;
-  opacity: 0;
-  animation: splashTextFade 0.6s ease 0.4s forwards;
-}
-@keyframes splashLogoPop {
-  0% { transform: scale(0.65); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes splashTextFade {
-  0% { transform: translateY(8px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
-}
+
+        /* Custom Branded Splash Screen (iPhone, Android & PC) */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1b4332, #081c15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #splashScreen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #splashScreen img {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 2.5px solid #c59b27;
+            background: #fff;
+            object-fit: contain;
+            padding: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+            animation: splashLogoPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #splashScreen .splash-title {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-top: 16px;
+            opacity: 0;
+            animation: splashTextFade 0.6s ease 0.25s forwards;
+        }
+        #splashScreen .splash-sub {
+            color: #c59b27;
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0;
+            animation: splashTextFade 0.6s ease 0.4s forwards;
+        }
+        @keyframes splashLogoPop {
+            0% { transform: scale(0.65); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes splashTextFade {
+            0% { transform: translateY(8px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
     </style>
 </head>
 <body>
     <!-- Animated Splash Screen -->
-<div id="splashScreen">
-  <img src="Tortoise_collective logo NEW EDITION.png" alt="Tortoise Collective">
-  <div class="splash-title">TORTOISE COLLECTIVE</div>
-  <div class="splash-sub">Curated with care, made for everyday moments.</div>
-</div>
-
-<div id="printWrapper"></div>
-
-<div class="container">
-    <!-- Branded Header -->
-    <header>
-        <div class="brand-info">
-            <img id="headerLogo" src="Tortoise_collective logo NEW EDITION.png" alt="Logo" class="brand-logo-header" onerror="this.style.display='none'">
-            <div>
-                <h1>TORTOISE COLLECTIVE <span id="syncStatus" class="sync-badge offline">Connecting Cloud...</span></h1>
-                <p>"Curated with care, made for everyday moments." | 01895643645</p>
-            </div>
-        </div>
-        <div class="header-actions">
-            <button type="button" class="btn-outline" onclick="syncFromCloud()">Refresh Sync</button>
-            <button type="button" class="btn-outline" onclick="exportSteadfastCSV()">Courier CSV</button>
-            <button type="button" class="btn-outline" onclick="backupData()">Backup JSON</button>
-        </div>
-    </header>
-
-    <!-- Summary Cards -->
-    <div class="stats">
-        <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
-        <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
-        <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
-        <div class="stat-card gold"><h3>Pending</h3><p id="pendingCount">0</p></div>
-        <div class="stat-card blue"><h3>Shipped</h3><p id="shippedCount">0</p></div>
-        <div class="stat-card green"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
-        <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
+    <div id="splashScreen">
+        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective">
+        <div class="splash-title">TORTOISE COLLECTIVE</div>
+        <div class="splash-sub">Curated with care, made for everyday moments.</div>
     </div>
 
-    <!-- Product Preset Suggestions -->
-    <datalist id="productPresets">
-        <option value="Kashmiri Bangles" data-price="350">
-        <option value="Tulip Bracelet" data-price="250">
-        <option value="Watch-Bracelet Combo" data-price="550">
-        <option value="Press-on Nails Set" data-price="300">
-        <option value="Emaymei Jelly Crystal Lipstick" data-price="220">
-    </datalist>
+    <div id="printWrapper"></div>
 
-    <div class="grid">
-        <!-- Left: Order Entry Form -->
-        <div class="card">
-            <h2>1. Create New Order</h2>
-            <form id="orderForm">
-                <div class="row">
-                    <div class="form-group">
-                        <label>Customer Name</label>
-                        <input type="text" id="custName" placeholder="Full Name" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Phone Number</label>
-                        <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" required>
-                      
-                   </div>
-  <div class="form-group">
-    <label>Order Date</label>
-    <input type="date" id="orderDate" required>
-  </div>
+    <div class="container">
+        <!-- Branded Header -->
+        <header>
+            <div class="brand-info">
+                <img id="headerLogo" src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Logo" class="brand-logo-header">
+                <div>
+                    <h1>TORTOISE COLLECTIVE <span id="syncStatus" class="sync-badge offline">Connecting Cloud...</span></h1>
+                    <p>"Curated with care, made for everyday moments." | 01895643645</p>
                 </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-outline" onclick="syncFromCloud()">Refresh Sync</button>
+                <button type="button" class="btn-outline" onclick="exportSteadfastCSV()">Courier CSV</button>
+                <button type="button" class="btn-outline" onclick="backupData()">Backup JSON</button>
+            </div>
+        </header>
 
-                <div class="row">
-                    <div class="form-group" style="flex: 2;">
-                        <label>Delivery Address</label>
-                        <input type="text" id="custAddress" placeholder="House, Road, Area, Thana, District" required>
-                    </div>
-                    <div class="form-group" style="flex: 1;">
-                        <label>Delivery Charge</label>
-                        <select id="deliveryZone">
-                            <option value="60">Inside Dhaka (60)</option>
-                            <option value="120">Outside Dhaka (120)</option>
-                            <option value="100">Sub-Dhaka / Savar (100)</option>
-                            <option value="0">Free Delivery (0)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <label>Products Ordered (Type or Select Preset)</label>
-                <div class="items-container" id="itemsContainer">
-                    <div class="item-row">
-                        <div>
-                            <label>Item Name</label>
-                            <input type="text" list="productPresets" class="prod-name" placeholder="Select or type item" oninput="autoFillPrice(this)" required>
-                        </div>
-                        <div>
-                            <label>Price (BDT)</label>
-                            <input type="number" class="prod-price" placeholder="350" min="1" required>
-                        </div>
-                        <div>
-                            <label>Qty</label>
-                            <input type="number" class="prod-qty" value="1" min="1" required>
-                        </div>
-                        <div>
-                            <button type="button" class="btn-remove" onclick="removeItem(this)" title="Remove">X</button>
-                        </div>
-                    </div>
-                </div>
-                <button type="button" class="btn-add" onclick="addNewItem()">+ Add Another Item</button>
-
-                <div class="row">
-                    <div class="form-group">
-                        <label>Discount (BDT)</label>
-                        <input type="number" id="discount" value="0" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label>Advance Paid (bKash/Nagad)</label>
-                        <input type="number" id="advancePaid" value="0" min="0">
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-full" id="submitBtn">Generate Invoice & Save to Cloud</button>
-            </form>
+        <!-- Summary Cards -->
+        <div class="stats">
+            <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
+            <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
+            <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
+            <div class="stat-card gold"><h3>Pending</h3><p id="pendingCount">0</p></div>
+            <div class="stat-card blue"><h3>Shipped</h3><p id="shippedCount">0</p></div>
+            <div class="stat-card green"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
+            <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
         </div>
 
-        <!-- Right: Branded Customer Invoice -->
-        <div class="card" id="invoicePreviewCard">
-            <h2>2. Customer Invoice Preview <span id="viewingBadge" style="font-size:12px; color:#0284c7; font-weight:normal;"></span></h2>
-            <div class="invoice-box" id="invoiceArea">
-                <div class="inv-top">
-                    <div class="inv-brand">
-                        <img id="invLogo" src="Tortoise_collective logo NEW EDITION.png" alt="Tortoise Collective" class="inv-logo" onerror="this.style.display='none'">
-                        <div class="inv-brand-text">
-                            <h3>TORTOISE COLLECTIVE</h3>
-                            <p>Curated with care, made for everyday moments.</p>
-                            <p><strong>Helpline:</strong> 01895643645</p>
+        <!-- Product Preset Suggestions -->
+        <datalist id="productPresets">
+            <option value="Kashmiri Bangles" data-price="350">
+            <option value="Tulip Bracelet" data-price="250">
+            <option value="Watch-Bracelet Combo" data-price="550">
+            <option value="Press-on Nails Set" data-price="300">
+            <option value="Emaymei Jelly Crystal Lipstick" data-price="220">
+        </datalist>
+
+        <div class="grid">
+            <!-- Left: Order Entry Form -->
+            <div class="card">
+                <h2>1. Create New Order</h2>
+                <form id="orderForm">
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="custName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Order Date</label>
+                            <input type="date" id="orderDate" required>
                         </div>
                     </div>
-                    <div class="inv-meta">
-                        <h4>INVOICE</h4>
-                        <p><strong id="invId">#TC-1001</strong></p>
-                        <p id="invDate">Date: --/--/----</p>
+
+                    <div class="row">
+                        <div class="form-group" style="flex: 2;">
+                            <label>Delivery Address</label>
+                            <input type="text" id="custAddress" placeholder="House, Road, Area, Thana, District" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Delivery Charge</label>
+                            <select id="deliveryZone">
+                                <option value="60">Inside Dhaka (60)</option>
+                                <option value="120">Outside Dhaka (120)</option>
+                                <option value="100">Sub-Dhaka / Savar (100)</option>
+                                <option value="0">Free Delivery (0)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label>Products Ordered (Type or Select Preset)</label>
+                    <div class="items-container" id="itemsContainer">
+                        <div class="item-row">
+                            <div>
+                                <label>Item Name</label>
+                                <input type="text" list="productPresets" class="prod-name" placeholder="Select or type item" oninput="autoFillPrice(this)" required>
+                            </div>
+                            <div>
+                                <label>Price (BDT)</label>
+                                <input type="number" class="prod-price" placeholder="350" min="1" required>
+                            </div>
+                            <div>
+                                <label>Qty</label>
+                                <input type="number" class="prod-qty" value="1" min="1" required>
+                            </div>
+                            <div>
+                                <button type="button" class="btn-remove" onclick="removeItem(this)" title="Remove">X</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add" onclick="addNewItem()">+ Add Another Item</button>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Discount (BDT)</label>
+                            <input type="number" id="discount" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Advance Paid (bKash/Nagad)</label>
+                            <input type="number" id="advancePaid" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-full" id="submitBtn">Generate Invoice & Save to Cloud</button>
+                </form>
+            </div>
+
+            <!-- Right: Branded Customer Invoice -->
+            <div class="card" id="invoicePreviewCard">
+                <h2>2. Customer Invoice Preview <span id="viewingBadge" style="font-size:12px; color:#0284c7; font-weight:normal;"></span></h2>
+                <div class="invoice-box" id="invoiceArea">
+                    <div class="inv-top">
+                        <div class="inv-brand">
+                            <img id="invLogo" src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
+                            <div class="inv-brand-text">
+                                <h3>TORTOISE COLLECTIVE</h3>
+                                <p>Curated with care, made for everyday moments.</p>
+                                <p><strong>Helpline:</strong> 01895643645</p>
+                            </div>
+                        </div>
+                        <div class="inv-meta">
+                            <h4>INVOICE</h4>
+                            <p><strong id="invId">#TC-1001</strong></p>
+                            <p id="invDate">Date: --/--/----</p>
+                        </div>
+                    </div>
+
+                    <div class="inv-customer">
+                        <strong>Customer:</strong> <span id="invName">Customer Name</span><br>
+                        <strong>Phone:</strong> <span id="invPhone">01XXXXXXXXX</span><br>
+                        <strong>Address:</strong> <span id="invAddress">Full Delivery Address</span>
+                    </div>
+
+                    <table class="inv-table">
+                        <thead>
+                            <tr>
+                                <th>Product Description</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invItemsBody">
+                            <tr><td>Sample Item</td><td>1</td><td>0</td><td>0</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="inv-total">
+                        Subtotal: <span id="invSub">0</span> BDT<br>
+                        Discount: -<span id="invDisc">0</span> BDT<br>
+                        Delivery Charge: +<span id="invDel">0</span> BDT<br>
+                        <strong>Total Bill: <span id="invTotalBill">0</span> BDT</strong><br>
+                        Advance Paid: -<span id="invAdv">0</span> BDT<br>
+                        <div class="cod-box">Cash on Delivery (Due): <span id="invDue">0</span> BDT</div>
+                    </div>
+
+                    <div class="inv-footer">
+                        Thank you for shopping with <strong>Tortoise Collective</strong>! Please check the parcel in front of the delivery rider.
                     </div>
                 </div>
 
-                <div class="inv-customer">
-                    <strong>Customer:</strong> <span id="invName">Customer Name</span><br>
-                    <strong>Phone:</strong> <span id="invPhone">01XXXXXXXXX</span><br>
-                    <strong>Address:</strong> <span id="invAddress">Full Delivery Address</span>
+                <div class="inv-actions no-print">
+                    <button type="button" class="btn-gold" onclick="printSinglePageInvoice()">Print / Save as PDF</button>
+                    <button type="button" onclick="copyWhatsAppMessage()">Copy Msg for WhatsApp</button>
                 </div>
+            </div>
+        </div>
 
-                <table class="inv-table">
+        <!-- Order History -->
+        <div class="card history-section">
+            <div class="history-controls">
+                <h2 style="border:none; margin:0; padding:0;">3. Cloud Order Management & History</h2>
+                <input type="text" id="searchInput" class="search-box" placeholder="Search by Name, Phone or Order ID..." onkeyup="updateDashboard()">
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="history">
                     <thead>
                         <tr>
-                            <th>Product Description</th>
-                            <th>Qty</th>
-                            <th>Unit Price</th>
-                            <th>Total</th>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Customer & Address</th>
+                            <th>Items</th>
+                            <th>Total / COD Due</th>
+                            <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="invItemsBody">
-                        <tr><td>Sample Item</td><td>1</td><td>0</td><td>0</td></tr>
-                    </tbody>
+                    <tbody id="orderHistoryBody"></tbody>
                 </table>
-
-                <div class="inv-total">
-                    Subtotal: <span id="invSub">0</span> BDT<br>
-                    Discount: -<span id="invDisc">0</span> BDT<br>
-                    Delivery Charge: +<span id="invDel">0</span> BDT<br>
-                    <strong>Total Bill: <span id="invTotalBill">0</span> BDT</strong><br>
-                    Advance Paid: -<span id="invAdv">0</span> BDT<br>
-                    <div class="cod-box">Cash on Delivery (Due): <span id="invDue">0</span> BDT</div>
-                </div>
-
-                <div class="inv-footer">
-                    Thank you for shopping with <strong>Tortoise Collective</strong>! Please check the parcel in front of the delivery rider.
-                </div>
-            </div>
-
-            <div class="inv-actions no-print">
-                <button type="button" class="btn-gold" onclick="printSinglePageInvoice()">Print / Save as PDF</button>
-                <button type="button" onclick="copyWhatsAppMessage()">Copy Msg for WhatsApp</button>
             </div>
         </div>
     </div>
 
-    <!-- Order History -->
-    <div class="card history-section">
-        <div class="history-controls">
-            <h2 style="border:none; margin:0; padding:0;">3. Cloud Order Management & History</h2>
-            <input type="text" id="searchInput" class="search-box" placeholder="Search by Name, Phone or Order ID..." onkeyup="updateDashboard()">
-        </div>
-        <div style="overflow-x: auto;">
-            <table class="history">
-                <thead>
-                    <tr>
-                        <th>Order ID</th>
-                        <th>Date</th>
-                        <th>Customer & Address</th>
-                        <th>Items</th>
-                        <th>Total / COD Due</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="orderHistoryBody"></tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Set default Order Date to Today
-function setDefaultDate() {
-  const dateInput = document.getElementById('orderDate');
-  if (dateInput) {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    dateInput.value = `${yyyy}-${mm}-${dd}`;
-  }
-}
-window.addEventListener('DOMContentLoaded', setDefaultDate);
-    window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => {
-    const splash = document.getElementById('splashScreen');
-    if (splash) splash.classList.add('hide');
-  }, 1200);
-});
-    // Your Firebase Realtime Database URL connected
-    const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
-
-    let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
-    let lastInvoiceText = '';
-    const dbBase = FIREBASE_DB_URL.replace(/\/$/, "");
-    const isCloudConfigured = dbBase.startsWith("http");
-
-    async function syncFromCloud() {
-        const badge = document.getElementById('syncStatus');
-        if (!isCloudConfigured) {
-            badge.innerText = "Local Mode";
-            badge.classList.add('offline');
-            updateDashboard();
-            return;
-        }
-        try {
-            badge.innerText = "Syncing...";
-            const res = await fetch(`${dbBase}/orders.json`);
-            const data = await res.json();
-            if (data) {
-                orders = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
-                localStorage.setItem('tc_orders', JSON.stringify(orders));
-            } else if (orders.length > 0) {
-                await saveToCloud();
+    <script>
+        // Set default Order Date to Today
+        function setDefaultDate() {
+            const dateInput = document.getElementById('orderDate');
+            if (dateInput) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
             }
-            badge.innerText = "Cloud Live Synced";
-            badge.classList.remove('offline');
-            if (orders.length > 0) renderInvoicePreview(orders[0], false);
-            updateDashboard();
-        } catch (err) {
-            badge.innerText = "Offline (Saved Locally)";
-            badge.classList.add('offline');
-            updateDashboard();
         }
-    }
+        window.addEventListener('DOMContentLoaded', setDefaultDate);
 
-    async function saveToCloud() {
-        localStorage.setItem('tc_orders', JSON.stringify(orders));
-        if (!isCloudConfigured) return;
-        const badge = document.getElementById('syncStatus');
-        try {
-            badge.innerText = "Saving to Cloud...";
-            await fetch(`${dbBase}/orders.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orders)
-            });
-            badge.innerText = "Cloud Live Synced";
-            badge.classList.remove('offline');
-        } catch (err) {
-            badge.innerText = "Offline (Will Sync Later)";
-            badge.classList.add('offline');
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                if (splash) splash.classList.add('hide');
+            }, 1200);
+        });
+
+        // Firebase Realtime Database URL
+        const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+        let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
+        let lastInvoiceText = '';
+        const dbBase = FIREBASE_DB_URL.replace(/\/$/, "");
+        const isCloudConfigured = dbBase.startsWith("http");
+
+        async function syncFromCloud() {
+            const badge = document.getElementById('syncStatus');
+            if (!isCloudConfigured) {
+                badge.innerText = "Local Mode";
+                badge.classList.add('offline');
+                updateDashboard();
+                return;
+            }
+            try {
+                badge.innerText = "Syncing...";
+                const res = await fetch(`${dbBase}/orders.json`);
+                const data = await res.json();
+                if (data) {
+                    orders = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+                    localStorage.setItem('tc_orders', JSON.stringify(orders));
+                } else if (orders.length > 0) {
+                    await saveToCloud();
+                }
+                badge.innerText = "Cloud Live Synced";
+                badge.classList.remove('offline');
+                if (orders.length > 0) renderInvoicePreview(orders[0], false);
+                updateDashboard();
+            } catch (err) {
+                badge.innerText = "Offline (Saved Locally)";
+                badge.classList.add('offline');
+                updateDashboard();
+            }
         }
-    }
 
-    function renderInvoicePreview(ord, isFromHistory = false) {
-        document.getElementById('invId').innerText = ord.id;
-        document.getElementById('invDate').innerText = 'Date: ' + ord.date;
-        document.getElementById('invName').innerText = ord.name;
-        document.getElementById('invPhone').innerText = ord.phone;
-        document.getElementById('invAddress').innerText = ord.address;
+        async function saveToCloud() {
+            localStorage.setItem('tc_orders', JSON.stringify(orders));
+            if (!isCloudConfigured) return;
+            const badge = document.getElementById('syncStatus');
+            try {
+                badge.innerText = "Saving to Cloud...";
+                await fetch(`${dbBase}/orders.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orders)
+                });
+                badge.innerText = "Cloud Live Synced";
+                badge.classList.remove('offline');
+            } catch (err) {
+                badge.innerText = "Offline (Will Sync Later)";
+                badge.classList.add('offline');
+            }
+        }
 
-        const invItemsBody = document.getElementById('invItemsBody');
-        invItemsBody.innerHTML = '';
+        function renderInvoicePreview(ord, isFromHistory = false) {
+            document.getElementById('invId').innerText = ord.id;
+            document.getElementById('invDate').innerText = 'Date: ' + ord.date;
+            document.getElementById('invName').innerText = ord.name;
+            document.getElementById('invPhone').innerText = ord.phone;
+            document.getElementById('invAddress').innerText = ord.address;
 
-        if (ord.itemsList && ord.itemsList.length > 0) {
-            ord.itemsList.forEach(item => {
-                invItemsBody.innerHTML += `
+            const invItemsBody = document.getElementById('invItemsBody');
+            invItemsBody.innerHTML = '';
+
+            if (ord.itemsList && ord.itemsList.length > 0) {
+                ord.itemsList.forEach(item => {
+                    invItemsBody.innerHTML += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.qty}</td>
+                            <td>${item.price} BDT</td>
+                            <td>${item.total} BDT</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('invSub').innerText = ord.subtotal;
+                document.getElementById('invDisc').innerText = ord.discount || 0;
+                document.getElementById('invDel').innerText = ord.delivery || 0;
+            } else {
+                invItemsBody.innerHTML = `
                     <tr>
-                        <td>${item.name}</td>
-                        <td>${item.qty}</td>
-                        <td>${item.price} BDT</td>
-                        <td>${item.total} BDT</td>
+                        <td>${ord.itemsSummary}</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>${ord.totalBill} BDT</td>
+                    </tr>
+                `;
+                document.getElementById('invSub').innerText = ord.totalBill;
+                document.getElementById('invDisc').innerText = 0;
+                document.getElementById('invDel').innerText = 0;
+            }
+
+            document.getElementById('invTotalBill').innerText = ord.totalBill;
+            document.getElementById('invAdv').innerText = ord.advance || 0;
+            document.getElementById('invDue').innerText = ord.dueAmount;
+
+            lastInvoiceText = `*TORTOISE COLLECTIVE — Order Confirmation*\n` +
+                `Order ID: ${ord.id}\n` +
+                `Name: ${ord.name}\n` +
+                `Phone: ${ord.phone}\n` +
+                `Address: ${ord.address}\n` +
+                `Items: ${ord.itemsSummary}\n` +
+                `Total Bill: ${ord.totalBill} BDT | Advance: ${ord.advance || 0} BDT\n` +
+                `*COD Payable: ${ord.dueAmount} BDT*\n` +
+                `Thank you for ordering from Tortoise Collective!`;
+
+            if (isFromHistory) {
+                document.getElementById('viewingBadge').innerText = `(Viewing Saved: ${ord.id})`;
+                const invBox = document.getElementById('invoiceArea');
+                invBox.classList.add('invoice-highlight');
+                document.getElementById('invoicePreviewCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => invBox.classList.remove('invoice-highlight'), 1500);
+            } else {
+                document.getElementById('viewingBadge').innerText = '';
+            }
+        }
+
+        function viewOrder(index) {
+            if (orders[index]) renderInvoicePreview(orders[index], true);
+        }
+
+        function printSinglePageInvoice() {
+            const invHtml = document.getElementById('invoiceArea').outerHTML;
+            const printWrapper = document.getElementById('printWrapper');
+            printWrapper.innerHTML = invHtml;
+
+            const invId = document.getElementById('invId').innerText.replace('#', '');
+            const custName = document.getElementById('invName').innerText.replace(/\s+/g, '_');
+            const originalTitle = document.title;
+            document.title = `Invoice_${invId}_${custName}`;
+
+            window.print();
+
+            document.title = originalTitle;
+            printWrapper.innerHTML = '';
+        }
+
+        function autoFillPrice(input) {
+            const val = input.value;
+            const options = document.querySelectorAll('#productPresets option');
+            const priceInput = input.closest('.item-row').querySelector('.prod-price');
+            options.forEach(opt => {
+                if (opt.value === val) priceInput.value = opt.getAttribute('data-price');
+            });
+        }
+
+        function addNewItem() {
+            const container = document.getElementById('itemsContainer');
+            const newRow = document.createElement('div');
+            newRow.className = 'item-row';
+            newRow.innerHTML = `
+                <div><input type="text" list="productPresets" class="prod-name" placeholder="Select or type item" oninput="autoFillPrice(this)" required></div>
+                <div><input type="number" class="prod-price" placeholder="Price" min="1" required></div>
+                <div><input type="number" class="prod-qty" value="1" min="1" required></div>
+                <div><button type="button" class="btn-remove" onclick="removeItem(this)" title="Remove">X</button></div>
+            `;
+            container.appendChild(newRow);
+        }
+
+        function removeItem(btn) {
+            const rows = document.querySelectorAll('.item-row');
+            if (rows.length > 1) btn.closest('.item-row').remove();
+            else alert('At least one product is required!');
+        }
+
+        function updateDashboard() {
+            const tbody = document.getElementById('orderHistoryBody');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            tbody.innerHTML = '';
+
+            let totalSales = 0, totalDue = 0, pendingCount = 0, shippedCount = 0, deliveredCount = 0, returnedCount = 0;
+
+            orders.forEach((ord, index) => {
+                if (ord.status !== 'Returned') totalSales += ord.totalBill;
+                if (ord.status === 'Pending' || ord.status === 'Shipped') totalDue += ord.dueAmount;
+                
+                if (ord.status === 'Pending') pendingCount++;
+                else if (ord.status === 'Shipped') shippedCount++;
+                else if (ord.status === 'Delivered') deliveredCount++;
+                else if (ord.status === 'Returned') returnedCount++;
+
+                const match = ord.name.toLowerCase().includes(query) || ord.phone.includes(query) || ord.id.toLowerCase().includes(query);
+                if (!match) return;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${ord.id}</strong></td>
+                        <td>${ord.date}</td>
+                        <td><strong>${ord.name}</strong><br><small>${ord.phone} | ${ord.address}</small></td>
+                        <td>${ord.itemsSummary}</td>
+                        <td>Total: ${ord.totalBill} BDT<br><strong style="color:#1b4332;">COD: ${ord.dueAmount} BDT</strong></td>
+                        <td>
+                            <select class="status-select" onchange="changeStatus(${index}, this.value)">
+                                <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Shipped" ${ord.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                                <option value="Delivered" ${ord.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                                <option value="Returned" ${ord.status === 'Returned' ? 'selected' : ''}>Returned</option>
+                            </select>
+                        </td>
+                        <td class="action-btns">
+                            <button type="button" class="btn-view" onclick="viewOrder(${index})">View / Invoice</button>
+                            <button type="button" class="btn-remove btn-sm" onclick="deleteOrder(${index})">Delete</button>
+                        </td>
                     </tr>
                 `;
             });
-            document.getElementById('invSub').innerText = ord.subtotal;
-            document.getElementById('invDisc').innerText = ord.discount || 0;
-            document.getElementById('invDel').innerText = ord.delivery || 0;
-        } else {
-            invItemsBody.innerHTML = `
-                <tr>
-                    <td>${ord.itemsSummary}</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>${ord.totalBill} BDT</td>
-                </tr>
-            `;
-            document.getElementById('invSub').innerText = ord.totalBill;
-            document.getElementById('invDisc').innerText = 0;
-            document.getElementById('invDel').innerText = 0;
+
+            document.getElementById('totalOrders').innerText = orders.length;
+            document.getElementById('totalRevenue').innerText = totalSales + ' BDT';
+            document.getElementById('totalDue').innerText = totalDue + ' BDT';
+            document.getElementById('pendingCount').innerText = pendingCount;
+            document.getElementById('shippedCount').innerText = shippedCount;
+            document.getElementById('deliveredCount').innerText = deliveredCount;
+            document.getElementById('returnedCount').innerText = returnedCount;
         }
 
-        document.getElementById('invTotalBill').innerText = ord.totalBill;
-        document.getElementById('invAdv').innerText = ord.advance || 0;
-        document.getElementById('invDue').innerText = ord.dueAmount;
-
-        lastInvoiceText = `*TORTOISE COLLECTIVE — Order Confirmation*\n` +
-            `Order ID: ${ord.id}\n` +
-            `Name: ${ord.name}\n` +
-            `Phone: ${ord.phone}\n` +
-            `Address: ${ord.address}\n` +
-            `Items: ${ord.itemsSummary}\n` +
-            `Total Bill: ${ord.totalBill} BDT | Advance: ${ord.advance || 0} BDT\n` +
-            `*COD Payable: ${ord.dueAmount} BDT*\n` +
-            `Thank you for ordering from Tortoise Collective!`;
-
-        if (isFromHistory) {
-            document.getElementById('viewingBadge').innerText = `(Viewing Saved: ${ord.id})`;
-            const invBox = document.getElementById('invoiceArea');
-            invBox.classList.add('invoice-highlight');
-            document.getElementById('invoicePreviewCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => invBox.classList.remove('invoice-highlight'), 1500);
-        } else {
-            document.getElementById('viewingBadge').innerText = '';
-        }
-    }
-
-    function viewOrder(index) {
-        if (orders[index]) renderInvoicePreview(orders[index], true);
-    }
-
-    function printSinglePageInvoice() {
-        const invHtml = document.getElementById('invoiceArea').outerHTML;
-        const printWrapper = document.getElementById('printWrapper');
-        printWrapper.innerHTML = invHtml;
-
-        const invId = document.getElementById('invId').innerText.replace('#', '');
-        const custName = document.getElementById('invName').innerText.replace(/\s+/g, '_');
-        const originalTitle = document.title;
-        document.title = `Invoice_${invId}_${custName}`;
-
-        window.print();
-
-        document.title = originalTitle;
-        printWrapper.innerHTML = '';
-    }
-
-    function autoFillPrice(input) {
-        const val = input.value;
-        const options = document.querySelectorAll('#productPresets option');
-        const priceInput = input.closest('.item-row').querySelector('.prod-price');
-        options.forEach(opt => {
-            if (opt.value === val) priceInput.value = opt.getAttribute('data-price');
-        });
-    }
-
-    function addNewItem() {
-        const container = document.getElementById('itemsContainer');
-        const newRow = document.createElement('div');
-        newRow.className = 'item-row';
-        newRow.innerHTML = `
-            <div><input type="text" list="productPresets" class="prod-name" placeholder="Select or type item" oninput="autoFillPrice(this)" required></div>
-            <div><input type="number" class="prod-price" placeholder="Price" min="1" required></div>
-            <div><input type="number" class="prod-qty" value="1" min="1" required></div>
-            <div><button type="button" class="btn-remove" onclick="removeItem(this)" title="Remove">X</button></div>
-        `;
-        container.appendChild(newRow);
-    }
-
-    function removeItem(btn) {
-        const rows = document.querySelectorAll('.item-row');
-        if (rows.length > 1) btn.closest('.item-row').remove();
-        else alert('At least one product is required!');
-    }
-
-    function updateDashboard() {
-        const tbody = document.getElementById('orderHistoryBody');
-        const query = document.getElementById('searchInput').value.toLowerCase();
-        tbody.innerHTML = '';
-
-        let totalSales = 0, totalDue = 0, pendingCount = 0, shippedCount = 0, deliveredCount = 0, returnedCount = 0;
-
-        orders.forEach((ord, index) => {
-            if (ord.status !== 'Returned') totalSales += ord.totalBill;
-            if (ord.status === 'Pending' || ord.status === 'Shipped') totalDue += ord.dueAmount;
-            
-            if (ord.status === 'Pending') pendingCount++;
-            else if (ord.status === 'Shipped') shippedCount++;
-            else if (ord.status === 'Delivered') deliveredCount++;
-            else if (ord.status === 'Returned') returnedCount++;
-
-            const match = ord.name.toLowerCase().includes(query) || ord.phone.includes(query) || ord.id.toLowerCase().includes(query);
-            if (!match) return;
-
-            tbody.innerHTML += `
-                <tr>
-                    <td><strong>${ord.id}</strong></td>
-                    <td>${ord.date}</td>
-                    <td><strong>${ord.name}</strong><br><small>${ord.phone} | ${ord.address}</small></td>
-                    <td>${ord.itemsSummary}</td>
-                    <td>Total: ${ord.totalBill} BDT<br><strong style="color:#1b4332;">COD: ${ord.dueAmount} BDT</strong></td>
-                    <td>
-                        <select class="status-select" onchange="changeStatus(${index}, this.value)">
-                            <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                            <option value="Shipped" ${ord.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-                            <option value="Delivered" ${ord.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-                            <option value="Returned" ${ord.status === 'Returned' ? 'selected' : ''}>Returned</option>
-                        </select>
-                    </td>
-                    <td class="action-btns">
-                        <button type="button" class="btn-view" onclick="viewOrder(${index})">View / Invoice</button>
-                        <button type="button" class="btn-remove btn-sm" onclick="deleteOrder(${index})">Delete</button>
-                    </td>
-                </tr>
-            `;
-        });
-
-        document.getElementById('totalOrders').innerText = orders.length;
-        document.getElementById('totalRevenue').innerText = totalSales + ' BDT';
-        document.getElementById('totalDue').innerText = totalDue + ' BDT';
-        document.getElementById('pendingCount').innerText = pendingCount;
-        document.getElementById('shippedCount').innerText = shippedCount;
-        document.getElementById('deliveredCount').innerText = deliveredCount;
-        document.getElementById('returnedCount').innerText = returnedCount;
-    }
-
-    async function changeStatus(index, newStatus) {
-        orders[index].status = newStatus;
-        updateDashboard();
-        await saveToCloud();
-    }
-
-    document.getElementById('orderForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        const btn = document.getElementById('submitBtn');
-        btn.innerText = "Saving to Cloud...";
-        btn.disabled = true;
-
-        const name = document.getElementById('custName').value;
-        const phone = document.getElementById('custPhone').value;
-        const address = document.getElementById('custAddress').value;
-        const discount = parseFloat(document.getElementById('discount').value) || 0;
-        const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
-        const delivery = parseFloat(document.getElementById('deliveryZone').value);
-
-        const itemRows = document.querySelectorAll('.item-row');
-        let subtotal = 0, summaryList = [], itemsList = [];
-
-        itemRows.forEach(row => {
-            const pName = row.querySelector('.prod-name').value;
-            const pPrice = parseFloat(row.querySelector('.prod-price').value);
-            const pQty = parseInt(row.querySelector('.prod-qty').value);
-            const lineTotal = pPrice * pQty;
-
-            subtotal += lineTotal;
-            summaryList.push(`${pName} (x${pQty})`);
-            itemsList.push({ name: pName, price: pPrice, qty: pQty, total: lineTotal });
-        });
-
-        const totalBill = (subtotal - discount) + delivery;
-        const dueAmount = Math.max(0, totalBill - advance);
-        const orderId = '#TC-' + (1001 + orders.length);
-        const rawDate = document.getElementById('orderDate').value;
-const today = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
-        const itemsSummary = summaryList.join(', ');
-
-        const newOrder = { 
-            id: orderId, date: today, name, phone, address, 
-            itemsSummary, itemsList, subtotal, discount, delivery, 
-            totalBill, advance, dueAmount, status: 'Pending' 
-        };
-
-        orders.unshift(newOrder);
-        renderInvoicePreview(newOrder, false);
-        updateDashboard();
-        await saveToCloud();
-
-        btn.innerText = "Generate Invoice & Save to Cloud";
-        btn.disabled = false;
-        setDefaultDate();
-    });
-
-    function copyWhatsAppMessage() {
-        if (!lastInvoiceText) return alert('Please generate or view an invoice first!');
-        navigator.clipboard.writeText(lastInvoiceText);
-        alert('Order confirmation message copied!');
-    }
-
-    function exportSteadfastCSV() {
-        const pendingOrders = orders.filter(o => o.status === 'Pending');
-        if (pendingOrders.length === 0) return alert('No Pending orders to export!');
-        let csv = 'Invoice,Name,Address,Phone,Amount,Note\n';
-        pendingOrders.forEach(o => {
-            csv += `"${o.id}","${o.name}","${o.address}","${o.phone}",${o.dueAmount},"${o.itemsSummary}"\n`;
-        });
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'Tortoise_Collective_Courier_Orders.csv';
-        link.click();
-    }
-
-    function backupData() {
-        const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `Tortoise_Collective_Backup_${new Date().toISOString().slice(0,10)}.json`;
-        link.click();
-    }
-
-    async function deleteOrder(index) {
-        if (confirm('Delete this order permanently from Cloud?')) {
-            orders.splice(index, 1);
+        async function changeStatus(index, newStatus) {
+            orders[index].status = newStatus;
             updateDashboard();
             await saveToCloud();
         }
-    }
 
-    syncFromCloud();
-</script>
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Saving to Cloud...";
+            btn.disabled = true;
 
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const address = document.getElementById('custAddress').value;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
+            const delivery = parseFloat(document.getElementById('deliveryZone').value);
+
+            const itemRows = document.querySelectorAll('.item-row');
+            let subtotal = 0, summaryList = [], itemsList = [];
+
+            itemRows.forEach(row => {
+                const pName = row.querySelector('.prod-name').value;
+                const pPrice = parseFloat(row.querySelector('.prod-price').value);
+                const pQty = parseInt(row.querySelector('.prod-qty').value);
+                const lineTotal = pPrice * pQty;
+
+                subtotal += lineTotal;
+                summaryList.push(`${pName} (x${pQty})`);
+                itemsList.push({ name: pName, price: pPrice, qty: pQty, total: lineTotal });
+            });
+
+            const totalBill = (subtotal - discount) + delivery;
+            const dueAmount = Math.max(0, totalBill - advance);
+            const orderId = '#TC-' + (1001 + orders.length);
+            const rawDate = document.getElementById('orderDate').value;
+            const today = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
+            const itemsSummary = summaryList.join(', ');
+
+            const newOrder = { 
+                id: orderId, date: today, name, phone, address, 
+                itemsSummary, itemsList, subtotal, discount, delivery, 
+                totalBill, advance, dueAmount, status: 'Pending' 
+            };
+
+            orders.unshift(newOrder);
+            renderInvoicePreview(newOrder, false);
+            updateDashboard();
+            await saveToCloud();
+
+            btn.innerText = "Generate Invoice & Save to Cloud";
+            btn.disabled = false;
+            setDefaultDate();
+        });
+
+        function copyWhatsAppMessage() {
+            if (!lastInvoiceText) return alert('Please generate or view an invoice first!');
+            navigator.clipboard.writeText(lastInvoiceText);
+            alert('Order confirmation message copied!');
+        }
+
+        function exportSteadfastCSV() {
+            const pendingOrders = orders.filter(o => o.status === 'Pending');
+            if (pendingOrders.length === 0) return alert('No Pending orders to export!');
+            let csv = 'Invoice,Name,Address,Phone,Amount,Note\n';
+            pendingOrders.forEach(o => {
+                csv += `"${o.id}","${o.name}","${o.address}","${o.phone}",${o.dueAmount},"${o.itemsSummary}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Tortoise_Collective_Courier_Orders.csv';
+            link.click();
+        }
+
+        function backupData() {
+            const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Tortoise_Collective_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+        }
+
+        async function deleteOrder(index) {
+            if (confirm('Delete this order permanently from Cloud?')) {
+                orders.splice(index, 1);
+                updateDashboard();
+                await saveToCloud();
+            }
+        }
+
+        syncFromCloud();
+    </script>
 </body>
 </html>
