@@ -404,6 +404,18 @@
 </div>
 
 <script>
+    // Set default Order Date to Today
+function setDefaultDate() {
+  const dateInput = document.getElementById('orderDate');
+  if (dateInput) {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+  }
+}
+window.addEventListener('DOMContentLoaded', setDefaultDate);
     window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     const splash = document.getElementById('splashScreen');
@@ -664,7 +676,8 @@
         const totalBill = (subtotal - discount) + delivery;
         const dueAmount = Math.max(0, totalBill - advance);
         const orderId = '#TC-' + (1001 + orders.length);
-        const today = new Date().toLocaleDateString('en-GB');
+        const rawDate = document.getElementById('orderDate').value;
+const today = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
         const itemsSummary = summaryList.join(', ');
 
         const newOrder = { 
@@ -680,6 +693,7 @@
 
         btn.innerText = "Generate Invoice & Save to Cloud";
         btn.disabled = false;
+        setDefaultDate();
     });
 
     function copyWhatsAppMessage() {
