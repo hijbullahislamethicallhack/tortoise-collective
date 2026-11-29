@@ -145,9 +145,64 @@
             #printWrapper .inv-table { margin: 15px 0 auto 0 !important; }
         }
         #printWrapper { display: none; }
+   /* Custom Branded Splash Screen (iPhone, Android & PC) */
+#splashScreen {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #1b4332, #081c15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#splashScreen.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#splashScreen img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2.5px solid #c59b27;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  animation: splashLogoPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#splashScreen .splash-title {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-top: 16px;
+  opacity: 0;
+  animation: splashTextFade 0.6s ease 0.25s forwards;
+}
+#splashScreen .splash-sub {
+  color: #c59b27;
+  font-size: 12px;
+  margin-top: 5px;
+  opacity: 0;
+  animation: splashTextFade 0.6s ease 0.4s forwards;
+}
+@keyframes splashLogoPop {
+  0% { transform: scale(0.65); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes splashTextFade {
+  0% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
     </style>
 </head>
 <body>
+    <!-- Animated Splash Screen -->
+<div id="splashScreen">
+  <img src="Tortoise_collective logo NEW EDITION.png" alt="Tortoise Collective">
+  <div class="splash-title">TORTOISE COLLECTIVE</div>
+  <div class="splash-sub">Curated with care, made for everyday moments.</div>
+</div>
 
 <div id="printWrapper"></div>
 
@@ -344,6 +399,12 @@
 </div>
 
 <script>
+    window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const splash = document.getElementById('splashScreen');
+    if (splash) splash.classList.add('hide');
+  }, 1200);
+});
     // Your Firebase Realtime Database URL connected
     const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
 
