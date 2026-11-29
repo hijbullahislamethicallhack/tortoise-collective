@@ -550,21 +550,27 @@
             if (orders[index]) renderInvoicePreview(orders[index], true);
         }
 
-        function printSinglePageInvoice() {
-            const invHtml = document.getElementById('invoiceArea').outerHTML;
-            const printWrapper = document.getElementById('printWrapper');
-            printWrapper.innerHTML = invHtml;
+       function printSinglePageInvoice() {
+        const invHtml = document.getElementById('invoiceArea').outerHTML;
+        const printWrapper = document.getElementById('printWrapper');
+        printWrapper.innerHTML = invHtml;
 
-            const invId = document.getElementById('invId').innerText.replace('#', '');
-            const custName = document.getElementById('invName').innerText.replace(/\s+/g, '_');
-            const originalTitle = document.title;
-            document.title = `Invoice_${invId}_${custName}`;
+        const invId = document.getElementById('invId').innerText.replace('#', '');
+        const custName = document.getElementById('invName').innerText.replace(/\s+/g, '_');
+        const originalTitle = document.title;
+        document.title = `Invoice_${invId}_${custName}`;
 
-            window.print();
-
+        const cleanup = () => {
             document.title = originalTitle;
             printWrapper.innerHTML = '';
-        }
+            window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+
+        setTimeout(() => {
+            window.print();
+        }, 250);
+    }
 
         function autoFillPrice(input) {
             const val = input.value;
