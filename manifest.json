@@ -1,0 +1,20 @@
+{
+"name": "Tortoise Collective",
+"short_name": "Tortoise",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#ffffff",
+"theme_color": "#1e293b",
+"icons": [
+{
+"src": "Tortoise_collective logo NEW EDITION.png",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "Tortoise_collective logo NEW EDITION.png",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}
