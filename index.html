@@ -28,7 +28,7 @@
         body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
         .container { max-width: 1200px; margin: auto; }
 
-        /* Modern Glassmorphism Lock Screen (bKash / Banking Style) */
+        /* Modern Glassmorphism Lock Screen */
         #pinLockOverlay {
             position: fixed;
             inset: 0;
@@ -862,11 +862,13 @@
     </div>
 
     <script>
-        // Firebase Realtime Database URL
+        // Firebase Realtime Database & Auth Config
         const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const FIREBASE_API_KEY = "AIzaSyBaKyBu1xLkrQbYhlvTw1ivfGxZkrc_sBQ";
         const dbBase = FIREBASE_DB_URL.replace(/\/$/, "");
         const isCloudConfigured = dbBase.startsWith("http");
 
+        let firebaseIdToken = '';
         let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
         let sfConfig = JSON.parse(localStorage.getItem('tc_sf_config')) || { apiKey: '', secretKey: '', proxyUrl: '' };
         let securityData = JSON.parse(localStorage.getItem('tc_security')) || { pin: '', recoveryKey: '' };
@@ -875,11 +877,36 @@
         let activeDetailIndex = -1;
         let activeDetailWhatsAppText = '';
 
+        // Silent Background Firebase Anonymous Auth (No user email/password needed!)
+        async function ensureFirebaseAuth() {
+            if (!FIREBASE_API_KEY) return '';
+            try {
+                const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ returnSecureToken: true })
+                });
+                const data = await res.json();
+                if (data && data.idToken) {
+                    firebaseIdToken = data.idToken;
+                    return firebaseIdToken;
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function buildDbEndpoint(path) {
+            const tokenParam = firebaseIdToken ? `?auth=${firebaseIdToken}` : '';
+            return `${dbBase}${path}${tokenParam}`;
+        }
+
         // ==========================================
         // MODERN GLASSMORPHISM LOCK + BIOMETRICS
         // ==========================================
         async function initSecuritySystem() {
             const overlay = document.getElementById('pinLockOverlay');
+            await ensureFirebaseAuth();
+
             if (sessionStorage.getItem('tc_unlocked') === 'true') {
                 overlay.style.display = 'none';
                 syncFromCloud();
@@ -888,7 +915,7 @@
 
             if (isCloudConfigured) {
                 try {
-                    const res = await fetch(`${dbBase}/settings/security.json`);
+                    const res = await fetch(buildDbEndpoint('/settings/security.json'));
                     const cloudSec = await res.json();
                     if (cloudSec && cloudSec.pin) {
                         securityData = cloudSec;
@@ -976,7 +1003,8 @@
 
             if (isCloudConfigured) {
                 try {
-                    await fetch(`${dbBase}/settings/security.json`, {
+                    if (!firebaseIdToken) await ensureFirebaseAuth();
+                    await fetch(buildDbEndpoint('/settings/security.json'), {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(securityData)
@@ -1032,7 +1060,8 @@
             localStorage.setItem('tc_security', JSON.stringify(securityData));
             if (isCloudConfigured) {
                 try {
-                    await fetch(`${dbBase}/settings/security.json`, {
+                    if (!firebaseIdToken) await ensureFirebaseAuth();
+                    await fetch(buildDbEndpoint('/settings/security.json'), {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(securityData)
@@ -1222,13 +1251,14 @@
             closeApiModal();
             if (isCloudConfigured) {
                 try {
+                    if (!firebaseIdToken) await ensureFirebaseAuth();
                     await Promise.all([
-                        fetch(`${dbBase}/settings/steadfast.json`, {
+                        fetch(buildDbEndpoint('/settings/steadfast.json'), {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(sfConfig)
                         }),
-                        fetch(`${dbBase}/settings/security.json`, {
+                        fetch(buildDbEndpoint('/settings/security.json'), {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(securityData)
@@ -1251,14 +1281,23 @@
             }
             try {
                 badge.innerText = "Syncing...";
+                if (!firebaseIdToken) await ensureFirebaseAuth();
+
                 const [ordersRes, settingsRes, secRes] = await Promise.all([
-                    fetch(`${dbBase}/orders.json`),
-                    fetch(`${dbBase}/settings/steadfast.json`),
-                    fetch(`${dbBase}/settings/security.json`)
+                    fetch(buildDbEndpoint('/orders.json')),
+                    fetch(buildDbEndpoint('/settings/steadfast.json')),
+                    fetch(buildDbEndpoint('/settings/security.json'))
                 ]);
                 const data = await ordersRes.json();
                 const cloudSf = await settingsRes.json();
                 const cloudSec = await secRes.json();
+
+                if (data && data.error) {
+                    badge.innerText = "Enable Anonymous Auth in Firebase";
+                    badge.classList.add('offline');
+                    updateDashboard();
+                    return;
+                }
 
                 if (cloudSf && cloudSf.apiKey) {
                     sfConfig = cloudSf;
@@ -1294,11 +1333,18 @@
             const badge = document.getElementById('syncStatus');
             try {
                 badge.innerText = "Saving to Cloud...";
-                await fetch(`${dbBase}/orders.json`, {
+                if (!firebaseIdToken) await ensureFirebaseAuth();
+                const res = await fetch(buildDbEndpoint('/orders.json'), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(orders)
                 });
+                const result = await res.json();
+                if (result && result.error) {
+                    badge.innerText = "Cloud Auth Required";
+                    badge.classList.add('offline');
+                    return;
+                }
                 badge.innerText = "Cloud Live Synced";
                 badge.classList.remove('offline');
             } catch (err) {
