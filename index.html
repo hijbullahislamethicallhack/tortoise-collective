@@ -28,7 +28,7 @@
         body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
         .container { max-width: 1200px; margin: auto; }
 
-        /* Modern Glassmorphism Lock Screen */
+        /* Modern Glassmorphism Lock Screen (bKash / Banking Style) */
         #pinLockOverlay {
             position: fixed;
             inset: 0;
@@ -45,31 +45,31 @@
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(197, 155, 39, 0.45);
-            max-width: 370px;
+            max-width: 375px;
             width: 100%;
             border-radius: 24px;
-            padding: 26px 22px 22px;
+            padding: 24px 20px 20px;
             text-align: center;
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
             color: #ffffff;
         }
         .lock-logo {
-            width: 72px; height: 72px; border-radius: 50%;
+            width: 68px; height: 68px; border-radius: 50%;
             border: 2.5px solid var(--gold); object-fit: contain; padding: 3px; background: #fff;
             box-shadow: 0 6px 20px rgba(0,0,0,0.35);
         }
-        .lock-title { margin: 12px 0 3px; font-size: 18px; font-weight: 700; letter-spacing: 1.2px; color: #fff; }
-        .lock-sub { margin: 0 0 18px; font-size: 12.5px; color: #d8f3dc; }
+        .lock-title { margin: 10px 0 2px; font-size: 17px; font-weight: 700; letter-spacing: 1.2px; color: #fff; }
+        .lock-sub { margin: 0 0 12px; font-size: 12px; color: #d8f3dc; }
 
         /* Glowing PIN Dots */
         .pin-dots {
             display: flex;
             justify-content: center;
             gap: 16px;
-            margin: 10px 0 14px;
+            margin: 8px 0 10px;
         }
         .pin-dot {
-            width: 15px; height: 15px; border-radius: 50%;
+            width: 14px; height: 14px; border-radius: 50%;
             border: 2px solid rgba(255, 255, 255, 0.45);
             background: transparent;
             transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -94,22 +94,47 @@
             40%, 80% { transform: translateX(8px); }
         }
 
-        .lock-msg { color: #fca5a5; font-size: 12px; font-weight: 600; min-height: 18px; margin-bottom: 10px; }
+        .lock-msg { color: #fca5a5; font-size: 11.5px; font-weight: 600; min-height: 16px; margin-bottom: 8px; }
+
+        /* Banking Style Prominent Biometric Button */
+        .btn-biometric-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 270px;
+            margin: 0 auto 14px;
+            padding: 10px 14px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(197, 155, 39, 0.28), rgba(197, 155, 39, 0.14));
+            border: 1.5px solid var(--gold);
+            color: #fef08a;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(197, 155, 39, 0.2);
+            transition: transform 0.15s, background 0.2s;
+        }
+        .btn-biometric-banner:active {
+            transform: scale(0.96);
+            background: rgba(197, 155, 39, 0.45);
+        }
 
         /* Modern Touch Keypad */
         .keypad-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            max-width: 265px;
-            margin: 0 auto 14px;
+            gap: 10px;
+            max-width: 255px;
+            margin: 0 auto 12px;
         }
         .key-btn {
-            width: 66px; height: 66px; border-radius: 50%;
+            width: 62px; height: 62px; border-radius: 50%;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: #ffffff;
-            font-size: 22px; font-weight: 600;
+            font-size: 21px; font-weight: 600;
             display: flex; align-items: center; justify-content: center;
             margin: auto; cursor: pointer;
             transition: transform 0.12s, background 0.15s;
@@ -144,7 +169,7 @@
         .lock-form-box input::placeholder { color: rgba(255,255,255,0.5); }
         .lock-link-btn {
             background: none; border: none; color: #fde68a; font-size: 12px;
-            text-decoration: underline; cursor: pointer; padding: 4px 8px; margin-top: 4px;
+            text-decoration: underline; cursor: pointer; padding: 4px 8px; margin-top: 2px;
         }
         .lock-link-btn:hover { background: none; color: #fff; }
 
@@ -367,7 +392,7 @@
         <div class="glass-lock-card">
             <img src="Tortoise_collective logo NEW EDITION.png" alt="Tortoise Collective" class="lock-logo">
             <div class="lock-title" id="lockTitle">TORTOISE COLLECTIVE</div>
-            <div class="lock-sub" id="lockSub">Enter 4-Digit PIN or Use Face ID / Fingerprint</div>
+            <div class="lock-sub" id="lockSub">Tap Face ID / Fingerprint or Enter 4-Digit PIN</div>
 
             <!-- Keypad Unlock View -->
             <div id="keypadView">
@@ -379,6 +404,16 @@
                 </div>
                 <div class="lock-msg" id="lockMsg"></div>
 
+                <!-- Prominent bKash / Banking Style Face ID & Fingerprint Button -->
+                <button type="button" class="btn-biometric-banner" onclick="triggerBiometricUnlock(false)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        <circle cx="12" cy="11" r="3"/>
+                        <path d="M7 17c1.5-2 8.5-2 10 0"/>
+                    </svg>
+                    <span>Unlock with Face ID / Fingerprint</span>
+                </button>
+
                 <div class="keypad-grid">
                     <div class="key-btn" onclick="pressPinDigit('1')">1</div>
                     <div class="key-btn" onclick="pressPinDigit('2')">2</div>
@@ -389,11 +424,9 @@
                     <div class="key-btn" onclick="pressPinDigit('7')">7</div>
                     <div class="key-btn" onclick="pressPinDigit('8')">8</div>
                     <div class="key-btn" onclick="pressPinDigit('9')">9</div>
-                    <div class="key-btn key-bio" id="bioKeyBtn" onclick="triggerBiometricUnlock()" title="Face ID / Fingerprint">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-                            <circle cx="12" cy="11" r="3"/>
-                            <path d="M7 17c1.5-2 8.5-2 10 0"/>
+                    <div class="key-btn key-bio" onclick="triggerBiometricUnlock(false)" title="Face ID / Fingerprint">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
                         </svg>
                     </div>
                     <div class="key-btn" onclick="pressPinDigit('0')">0</div>
@@ -871,7 +904,6 @@
                 document.getElementById('setupPinView').style.display = 'block';
             } else {
                 backToKeypadView();
-                // Auto-prompt Face ID / Fingerprint if already enrolled on this device
                 if (localStorage.getItem('tc_bio_cred_id')) {
                     setTimeout(() => triggerBiometricUnlock(true), 1350);
                 }
@@ -953,10 +985,9 @@
             }
 
             unlockSuccess();
-            // Offer immediate Face ID / Fingerprint enrollment
             if (window.PublicKeyCredential) {
                 setTimeout(() => {
-                    if (confirm("PIN Activated! Would you like to enable iPhone Face ID / Android Fingerprint on this device now?")) {
+                    if (confirm("PIN Activated! Enable iPhone Face ID / Android Fingerprint on this device now?")) {
                         registerBiometricDevice();
                     }
                 }, 400);
@@ -979,7 +1010,7 @@
             document.getElementById('setupPinView').style.display = 'none';
             document.getElementById('keypadView').style.display = 'block';
             document.getElementById('lockTitle').innerText = "TORTOISE COLLECTIVE";
-            document.getElementById('lockSub').innerText = "Enter 4-Digit PIN or Use Face ID / Fingerprint";
+            document.getElementById('lockSub').innerText = "Tap Face ID / Fingerprint or Enter 4-Digit PIN";
             document.getElementById('lockMsg').innerText = '';
         }
 
@@ -1046,7 +1077,7 @@
                     localStorage.setItem('tc_bio_cred_id', JSON.stringify(rawIdArr));
                     const statusEl = document.getElementById('bioStatusText');
                     if (statusEl) statusEl.innerText = "✓ Enabled on this device";
-                    alert("Face ID / Fingerprint enabled! Next time you can unlock with a single touch.");
+                    alert("Face ID / Fingerprint enabled! Next time just tap the Face ID button on the lock screen.");
                 }
             } catch (err) {
                 alert("Could not activate Biometrics. Make sure Face ID / Fingerprint is set up in your phone settings.");
@@ -1057,7 +1088,7 @@
             const storedId = localStorage.getItem('tc_bio_cred_id');
             if (!storedId) {
                 if (!isAuto) {
-                    document.getElementById('lockMsg').innerText = "Unlock with PIN first, then enable Face ID in Settings.";
+                    document.getElementById('lockMsg').innerText = "Enter PIN once, then tap 'Settings & Face ID' to link your device.";
                 }
                 return;
             }
@@ -1079,7 +1110,7 @@
                 }
             } catch (err) {
                 if (!isAuto) {
-                    document.getElementById('lockMsg').innerText = "Biometric cancelled. Enter your 4-digit PIN.";
+                    document.getElementById('lockMsg').innerText = "Biometric cancelled. Tap Face ID again or enter PIN.";
                 }
             }
         }
