@@ -82,6 +82,7 @@
         .fraud-good { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
         .fraud-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
         .fraud-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .btn-portal-link { display: inline-block; margin-top: 5px; background: #1b4332; color: #fff; padding: 4px 9px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 600; cursor: pointer; border: none; }
 
         /* Multi Product Row */
         .items-container { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; }
@@ -265,7 +266,9 @@
                     <div style="margin-top:8px;">
                         <label style="display:inline-block; margin-right:6px;">Order Status:</label>
                         <select id="detStatusSelect" class="status-select" onchange="updateStatusFromDetail(this.value)">
+                            <option value="In Review">In Review</option>
                             <option value="Pending">Pending</option>
+                            <option value="Hold">Hold</option>
                             <option value="Shipped">Shipped</option>
                             <option value="Delivered">Delivered</option>
                             <option value="Partial Return">Partial Return</option>
@@ -319,7 +322,9 @@
                 <div class="form-group" style="flex:1;">
                     <label>Order Status</label>
                     <select id="editOrderStatus">
+                        <option value="In Review">In Review</option>
                         <option value="Pending">Pending</option>
+                        <option value="Hold">Hold</option>
                         <option value="Shipped">Shipped</option>
                         <option value="Delivered">Delivered</option>
                         <option value="Partial Return">Partial Return</option>
@@ -397,15 +402,15 @@
             </div>
         </header>
 
-        <!-- Summary Cards (Including Today & Monthly Sales) -->
+        <!-- Summary Cards (Synced Directly with Steadfast Statuses) -->
         <div class="stats">
             <div class="stat-card green"><h3>Today's Sales</h3><p id="todaySales">0 BDT</p></div>
             <div class="stat-card purple"><h3>This Month Sales</h3><p id="monthSales">0 BDT</p></div>
             <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
             <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
             <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
-            <div class="stat-card gold"><h3>Pending</h3><p id="pendingCount">0</p></div>
-            <div class="stat-card blue"><h3>Shipped</h3><p id="shippedCount">0</p></div>
+            <div class="stat-card gold"><h3>In Review</h3><p id="inReviewCount">0</p></div>
+            <div class="stat-card blue"><h3>Pending / Shipped</h3><p id="pendingShippedCount">0</p></div>
             <div class="stat-card green"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
             <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
         </div>
@@ -430,10 +435,10 @@
                             <input type="text" id="custName" placeholder="Full Name" required>
                         </div>
                         <div class="form-group">
-                            <label>Phone Number (Fraud Check)</label>
+                            <label>Phone Number (History & Fraud Check)</label>
                             <div class="phone-input-wrap">
                                 <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" oninput="onPhoneInput(this.value)" required>
-                                <button type="button" class="btn-check" onclick="checkCustomerFraud()">Check History</button>
+                                <button type="button" class="btn-check" onclick="checkCustomerHistory()">Check</button>
                             </div>
                             <div id="fraudResultBox" class="fraud-result-box"></div>
                         </div>
@@ -579,7 +584,9 @@
                     <input type="date" id="customFilterDate" class="filter-select" style="display:none;" onchange="updateDashboard()">
                     <select id="statusFilter" class="filter-select" onchange="updateDashboard()">
                         <option value="all">All Status</option>
+                        <option value="In Review">In Review</option>
                         <option value="Pending">Pending</option>
+                        <option value="Hold">Hold</option>
                         <option value="Shipped">Shipped</option>
                         <option value="Delivered">Delivered</option>
                         <option value="Partial Return">Partial Return</option>
@@ -604,7 +611,7 @@
                             <th>Customer & Delivery</th>
                             <th>Items</th>
                             <th>Total / COD Due</th>
-                            <th>Status</th>
+                            <th>Status (Live Sync)</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -654,6 +661,19 @@
             const customInput = document.getElementById('customFilterDate');
             customInput.style.display = type === 'custom' ? 'inline-block' : 'none';
             updateDashboard();
+        }
+
+        // Exact Steadfast Status Mapping
+        function mapSteadfastStatus(sfRawStatus) {
+            if (!sfRawStatus) return 'In Review';
+            const s = sfRawStatus.toLowerCase().trim();
+            if (s === 'in_review') return 'In Review';
+            if (s === 'pending' || s === 'unknown') return 'Pending';
+            if (s === 'hold') return 'Hold';
+            if (s === 'delivered' || s === 'delivered_approval_pending') return 'Delivered';
+            if (s === 'partial_delivered' || s === 'partial_delivered_approval_pending') return 'Partial Return';
+            if (s === 'cancelled' || s === 'cancelled_approval_pending') return 'Returned';
+            return sfRawStatus.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
         }
 
         // Firebase Realtime Database URL
@@ -766,7 +786,7 @@
             return `https://portal.packzy.com/api/v1${path}`;
         }
 
-        // Auto-Sync All Active Shipped Couriers
+        // Auto-Sync All Active Couriers (Exact Status Match)
         async function autoSyncAllCouriers(showAlert = false) {
             if (!sfConfig.apiKey || !sfConfig.secretKey) {
                 if (showAlert) openApiModal();
@@ -778,7 +798,7 @@
             let updatedCount = 0;
             for (let i = 0; i < orders.length; i++) {
                 const ord = orders[i];
-                if (ord.consignmentId && (ord.status === 'Shipped' || ord.status === 'Pending')) {
+                if (ord.consignmentId && ord.status !== 'Delivered' && ord.status !== 'Returned') {
                     try {
                         const res = await fetch(getSteadfastEndpoint(`/status_by_cid/${ord.consignmentId}`), {
                             headers: {
@@ -790,22 +810,15 @@
                         const data = await res.json();
                         if (data && data.delivery_status) {
                             const newCourierStatus = data.delivery_status;
-                            let newOrderStatus = ord.status;
+                            const mappedStatus = mapSteadfastStatus(newCourierStatus);
 
-                            if (newCourierStatus === 'delivered') newOrderStatus = 'Delivered';
-                            else if (newCourierStatus === 'partial_delivered') newOrderStatus = 'Partial Return';
-                            else if (newCourierStatus === 'cancelled') newOrderStatus = 'Returned';
-                            else if (newCourierStatus === 'pending' || newCourierStatus === 'in_review' || newCourierStatus === 'hold') newOrderStatus = 'Shipped';
-
-                            if (ord.courierStatus !== newCourierStatus || ord.status !== newOrderStatus) {
+                            if (ord.courierStatus !== newCourierStatus || ord.status !== mappedStatus) {
                                 ord.courierStatus = newCourierStatus;
-                                ord.status = newOrderStatus;
+                                ord.status = mappedStatus;
                                 updatedCount++;
                             }
                         }
-                    } catch (e) {
-                        // Skip if network/CORS issue on individual call
-                    }
+                    } catch (e) {}
                 }
             }
 
@@ -814,25 +827,30 @@
                 updateDashboard();
                 await saveToCloud();
                 if (activeDetailIndex >= 0) openOrderDetailPage(activeDetailIndex);
-                if (showAlert) alert(`${updatedCount} order(s) updated from Steadfast Live Status!`);
+                if (showAlert) alert(`${updatedCount} order(s) synced with Steadfast Live Status!`);
             } else if (showAlert) {
-                alert('All active Steadfast parcels are already up to date!');
+                alert('All active Steadfast parcels are already synced!');
             }
         }
 
-        // Customer Fraud / Delivery Success Checker
+        // Customer History & Direct Steadfast Fraud Checker Link
         let phoneCheckTimer = null;
         function onPhoneInput(val) {
             clearTimeout(phoneCheckTimer);
             const clean = val.replace(/\D/g, '');
             if (clean.length === 11) {
-                phoneCheckTimer = setTimeout(() => checkCustomerFraud(), 500);
+                phoneCheckTimer = setTimeout(() => checkCustomerHistory(), 400);
             } else {
                 document.getElementById('fraudResultBox').style.display = 'none';
             }
         }
 
-        async function checkCustomerFraud() {
+        function openSteadfastFraudPortal(phone) {
+            navigator.clipboard.writeText(phone);
+            window.open('https://portal.packzy.com/user/frauds/check', '_blank');
+        }
+
+        function checkCustomerHistory() {
             const rawPhone = document.getElementById('custPhone').value.trim();
             const cleanPhone = rawPhone.replace(/\D/g, '');
             const box = document.getElementById('fraudResultBox');
@@ -842,56 +860,29 @@
                 return;
             }
 
-            // 1. Check own store history first
             const pastOrders = orders.filter(o => o.phone.replace(/\D/g, '') === cleanPhone);
             const pastDelivered = pastOrders.filter(o => o.status === 'Delivered').length;
             const pastReturned = pastOrders.filter(o => o.status === 'Returned').length;
-            let storeNote = pastOrders.length > 0
-                ? `<strong>Your Store History:</strong> ${pastOrders.length} order(s) (${pastDelivered} Delivered, ${pastReturned} Returned)`
-                : `<strong>Your Store History:</strong> New Customer`;
 
             box.style.display = 'block';
-            box.className = 'fraud-result-box';
-            box.innerHTML = `${storeNote}<br>Checking Steadfast Courier record...`;
-
-            if (!sfConfig.apiKey || !sfConfig.secretKey) {
-                box.innerHTML = `${storeNote}<br><small>Configure API Setup to check nationwide Steadfast record.</small>`;
-                return;
-            }
-
-            try {
-                const res = await fetch(getSteadfastEndpoint(`/fraud_check/${cleanPhone}`), {
-                    headers: {
-                        'Api-Key': sfConfig.apiKey,
-                        'Secret-Key': sfConfig.secretKey,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                const data = await res.json();
-                if (data && (data.total_parcels !== undefined || data.total_delivered !== undefined)) {
-                    const total = Number(data.total_parcels || 0);
-                    const delivered = Number(data.total_delivered || 0);
-                    const cancelled = Number(data.total_cancelled || 0);
-                    const rate = total > 0 ? Math.round((delivered / total) * 100) : 100;
-
-                    if (total === 0) {
-                        box.className = 'fraud-result-box fraud-warn';
-                        box.innerHTML = `${storeNote}<br><strong>Steadfast Record:</strong> No previous courier parcels found (New Buyer).`;
-                    } else if (rate >= 80) {
-                        box.className = 'fraud-result-box fraud-good';
-                        box.innerHTML = `${storeNote}<br><strong>Steadfast Success: ${rate}% Safe</strong> (${delivered} Delivered / ${cancelled} Cancelled out of ${total})`;
-                    } else if (rate >= 50) {
-                        box.className = 'fraud-result-box fraud-warn';
-                        box.innerHTML = `${storeNote}<br><strong>Steadfast Moderate Risk: ${rate}% Success</strong> (${delivered} Delivered / ${cancelled} Cancelled out of ${total})`;
-                    } else {
-                        box.className = 'fraud-result-box fraud-bad';
-                        box.innerHTML = `${storeNote}<br><strong>High Return Risk: ${rate}% Success</strong> (${delivered} Delivered / ${cancelled} Cancelled out of ${total}) — Take Advance!`;
-                    }
-                } else {
-                    box.innerHTML = `${storeNote}<br><small>Steadfast record unavailable for this number.</small>`;
-                }
-            } catch (e) {
-                box.innerHTML = `${storeNote}<br><small>Could not reach Steadfast checker right now.</small>`;
+            if (pastOrders.length === 0) {
+                box.className = 'fraud-result-box fraud-warn';
+                box.innerHTML = `
+                    <strong>Tortoise Collective Record:</strong> New Customer (0 previous orders).<br>
+                    <button type="button" class="btn-portal-link" onclick="openSteadfastFraudPortal('${cleanPhone}')">Copy Number & Check on Steadfast Portal ↗</button>
+                `;
+            } else if (pastReturned > 0 && pastDelivered === 0) {
+                box.className = 'fraud-result-box fraud-bad';
+                box.innerHTML = `
+                    <strong>Tortoise Collective Record:</strong> ${pastOrders.length} order(s) — ${pastReturned} Returned! (High Risk)<br>
+                    <button type="button" class="btn-portal-link" onclick="openSteadfastFraudPortal('${cleanPhone}')">Copy Number & Check on Steadfast Portal ↗</button>
+                `;
+            } else {
+                box.className = 'fraud-result-box fraud-good';
+                box.innerHTML = `
+                    <strong>Tortoise Collective Record:</strong> ${pastOrders.length} order(s) (${pastDelivered} Delivered, ${pastReturned} Returned).<br>
+                    <button type="button" class="btn-portal-link" onclick="openSteadfastFraudPortal('${cleanPhone}')">Copy Number & Check on Steadfast Portal ↗</button>
+                `;
             }
         }
 
@@ -948,15 +939,12 @@
                 const data = await res.json();
                 if (data && data.delivery_status) {
                     ord.courierStatus = data.delivery_status;
-                    if (data.delivery_status === 'delivered') ord.status = 'Delivered';
-                    else if (data.delivery_status === 'partial_delivered') ord.status = 'Partial Return';
-                    else if (data.delivery_status === 'cancelled') ord.status = 'Returned';
-                    else if (data.delivery_status === 'pending' || data.delivery_status === 'in_review') ord.status = 'Shipped';
+                    ord.status = mapSteadfastStatus(data.delivery_status);
 
                     updateDashboard();
                     await saveToCloud();
                     if (activeDetailIndex === index) openOrderDetailPage(index);
-                    alert(`Steadfast Status Updated: ${data.delivery_status.toUpperCase()}`);
+                    alert(`Steadfast Status Synced: ${ord.status}`);
                 } else {
                     alert('Could not fetch status from Steadfast.');
                 }
@@ -974,11 +962,11 @@
                 ord.consignmentId = res.consignment_id;
                 ord.trackingCode = res.tracking_code;
                 ord.courierStatus = res.courier_status;
-                ord.status = 'Shipped';
+                ord.status = mapSteadfastStatus(res.courier_status);
                 updateDashboard();
                 await saveToCloud();
                 openOrderDetailPage(index);
-                alert(`Parcel Booked! Consignment ID: ${res.consignment_id}`);
+                alert(`Parcel Booked! Consignment ID: ${res.consignment_id} (${ord.status})`);
             } else {
                 alert('Booking Failed: ' + res.message);
             }
@@ -1219,7 +1207,13 @@
             document.getElementById('detCustAddress').innerText = ord.address;
             document.getElementById('detOrderDate').innerText = ord.date;
             document.getElementById('detItems').innerText = ord.itemsSummary;
-            document.getElementById('detStatusSelect').value = ord.status;
+
+            const statusSel = document.getElementById('detStatusSelect');
+            if (!Array.from(statusSel.options).some(o => o.value === ord.status)) {
+                const opt = new Option(ord.status, ord.status);
+                statusSel.add(opt);
+            }
+            statusSel.value = ord.status;
 
             const isCourier = ord.deliveryMode === 'steadfast' || ord.consignmentId;
             document.getElementById('detDeliveryType').innerHTML = isCourier 
@@ -1227,7 +1221,7 @@
                 : `<span class="badge-local">Local / Direct Handover</span>`;
             document.getElementById('detConsignmentId').innerText = ord.consignmentId || 'Not Booked';
             document.getElementById('detTrackingCode').innerText = ord.trackingCode || 'N/A';
-            document.getElementById('detCourierStatus').innerText = ord.courierStatus ? ord.courierStatus.toUpperCase() : (isCourier ? 'Pending Sync' : 'Local Delivery');
+            document.getElementById('detCourierStatus').innerText = ord.courierStatus ? mapSteadfastStatus(ord.courierStatus) : (isCourier ? 'In Review' : 'Local Delivery');
 
             const actionsDiv = document.getElementById('detCourierActions');
             if (ord.consignmentId) {
@@ -1346,7 +1340,7 @@
             tbody.innerHTML = '';
 
             let totalSales = 0, todaySales = 0, monthSales = 0, totalDue = 0;
-            let pendingCount = 0, shippedCount = 0, deliveredCount = 0, returnedCount = 0;
+            let inReviewCount = 0, pendingShippedCount = 0, deliveredCount = 0, returnedCount = 0;
             let filtCount = 0, filtSales = 0, filtDue = 0;
 
             orders.forEach((ord, index) => {
@@ -1355,10 +1349,12 @@
                     if (ord.date === todayStr) todaySales += ord.totalBill;
                     if (ord.date && ord.date.endsWith(currentMonthYear)) monthSales += ord.totalBill;
                 }
-                if (ord.status === 'Pending' || ord.status === 'Shipped') totalDue += ord.dueAmount;
+                if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') {
+                    totalDue += ord.dueAmount;
+                }
                 
-                if (ord.status === 'Pending') pendingCount++;
-                else if (ord.status === 'Shipped') shippedCount++;
+                if (ord.status === 'In Review') inReviewCount++;
+                else if (ord.status === 'Pending' || ord.status === 'Hold' || ord.status === 'Shipped') pendingShippedCount++;
                 else if (ord.status === 'Delivered' || ord.status === 'Partial Return') deliveredCount++;
                 else if (ord.status === 'Returned') returnedCount++;
 
@@ -1374,12 +1370,16 @@
 
                 filtCount++;
                 if (ord.status !== 'Returned') filtSales += ord.totalBill;
-                if (ord.status === 'Pending' || ord.status === 'Shipped') filtDue += ord.dueAmount;
+                if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') filtDue += ord.dueAmount;
 
                 const modeBadge = (ord.deliveryMode === 'steadfast' || ord.consignmentId)
                     ? `<span class="badge-courier">Steadfast ${ord.consignmentId ? '#' + ord.consignmentId : ''}</span>`
                     : `<span class="badge-local">Local Sale</span>`;
                 const partialBadge = ord.status === 'Partial Return' ? `<br><span class="badge-partial">Partial Return</span>` : '';
+
+                const statusOptions = ['In Review', 'Pending', 'Hold', 'Shipped', 'Delivered', 'Partial Return', 'Returned'];
+                if (!statusOptions.includes(ord.status)) statusOptions.unshift(ord.status);
+                const optionsHtml = statusOptions.map(st => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`).join('');
 
                 tbody.innerHTML += `
                     <tr>
@@ -1390,11 +1390,7 @@
                         <td>Total: ${ord.totalBill} BDT<br><strong style="color:#1b4332;">COD: ${ord.dueAmount} BDT</strong></td>
                         <td>
                             <select class="status-select" onchange="changeStatus(${index}, this.value)">
-                                <option value="Pending" ${ord.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                                <option value="Shipped" ${ord.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-                                <option value="Delivered" ${ord.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-                                <option value="Partial Return" ${ord.status === 'Partial Return' ? 'selected' : ''}>Partial Return</option>
-                                <option value="Returned" ${ord.status === 'Returned' ? 'selected' : ''}>Returned</option>
+                                ${optionsHtml}
                             </select>
                         </td>
                         <td class="action-btns">
@@ -1411,8 +1407,8 @@
             document.getElementById('totalOrders').innerText = orders.length;
             document.getElementById('totalRevenue').innerText = totalSales + ' BDT';
             document.getElementById('totalDue').innerText = totalDue + ' BDT';
-            document.getElementById('pendingCount').innerText = pendingCount;
-            document.getElementById('shippedCount').innerText = shippedCount;
+            document.getElementById('inReviewCount').innerText = inReviewCount;
+            document.getElementById('pendingShippedCount').innerText = pendingShippedCount;
             document.getElementById('deliveredCount').innerText = deliveredCount;
             document.getElementById('returnedCount').innerText = returnedCount;
 
@@ -1475,8 +1471,8 @@
                     newOrder.consignmentId = apiRes.consignment_id;
                     newOrder.trackingCode = apiRes.tracking_code;
                     newOrder.courierStatus = apiRes.courier_status;
-                    newOrder.status = 'Shipped';
-                    alert(`Steadfast Parcel Booked Successfully!\nConsignment ID: ${apiRes.consignment_id}`);
+                    newOrder.status = mapSteadfastStatus(apiRes.courier_status);
+                    alert(`Steadfast Parcel Booked Successfully!\nConsignment ID: ${apiRes.consignment_id}\nStatus: ${newOrder.status}`);
                 } else {
                     alert(`Order Saved Locally/Cloud, but Steadfast Auto-Book failed:\n${apiRes.message}`);
                 }
