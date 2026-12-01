@@ -24,9 +24,129 @@
             --text: #1e293b;
             --border: #e2e8f0;
         }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
         .container { max-width: 1200px; margin: auto; }
+
+        /* Modern Glassmorphism Lock Screen */
+        #pinLockOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top right, #2d6a4f, #081c15 70%);
+            z-index: 90000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            overflow-y: auto;
+        }
+        .glass-lock-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(197, 155, 39, 0.45);
+            max-width: 370px;
+            width: 100%;
+            border-radius: 24px;
+            padding: 26px 22px 22px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+        }
+        .lock-logo {
+            width: 72px; height: 72px; border-radius: 50%;
+            border: 2.5px solid var(--gold); object-fit: contain; padding: 3px; background: #fff;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+        }
+        .lock-title { margin: 12px 0 3px; font-size: 18px; font-weight: 700; letter-spacing: 1.2px; color: #fff; }
+        .lock-sub { margin: 0 0 18px; font-size: 12.5px; color: #d8f3dc; }
+
+        /* Glowing PIN Dots */
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 10px 0 14px;
+        }
+        .pin-dot {
+            width: 15px; height: 15px; border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            background: transparent;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pin-dot.filled {
+            background: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.2);
+            box-shadow: 0 0 12px rgba(197, 155, 39, 0.85);
+        }
+        .pin-dots.shake {
+            animation: pinShake 0.4s ease;
+        }
+        .pin-dots.shake .pin-dot {
+            border-color: #ef4444;
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+        }
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .lock-msg { color: #fca5a5; font-size: 12px; font-weight: 600; min-height: 18px; margin-bottom: 10px; }
+
+        /* Modern Touch Keypad */
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 265px;
+            margin: 0 auto 14px;
+        }
+        .key-btn {
+            width: 66px; height: 66px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            font-size: 22px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center;
+            margin: auto; cursor: pointer;
+            transition: transform 0.12s, background 0.15s;
+            user-select: none;
+        }
+        .key-btn:active {
+            transform: scale(0.9);
+            background: rgba(197, 155, 39, 0.45);
+            border-color: var(--gold);
+        }
+        .key-btn.key-action {
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #d8f3dc;
+        }
+        .key-btn.key-bio {
+            background: rgba(197, 155, 39, 0.22);
+            border-color: rgba(197, 155, 39, 0.6);
+            color: #fde68a;
+        }
+
+        /* Setup / Forgot PIN Form inside Lock Card */
+        .lock-form-box { text-align: left; margin-top: 8px; }
+        .lock-form-box label { color: #e2e8f0; font-size: 12px; margin-bottom: 4px; }
+        .lock-form-box input {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        .lock-form-box input::placeholder { color: rgba(255,255,255,0.5); }
+        .lock-link-btn {
+            background: none; border: none; color: #fde68a; font-size: 12px;
+            text-decoration: underline; cursor: pointer; padding: 4px 8px; margin-top: 4px;
+        }
+        .lock-link-btn:hover { background: none; color: #fff; }
 
         /* Header */
         header { 
@@ -101,6 +221,8 @@
         .btn-gold:hover { background: #b0891e; }
         .btn-outline { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); font-size: 11.5px; padding: 6px 10px; }
         .btn-outline:hover { background: rgba(255,255,255,0.25); }
+        .btn-lock { background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(252, 165, 165, 0.6); font-size: 11.5px; padding: 6px 10px; }
+        .btn-lock:hover { background: rgba(239, 68, 68, 0.45); }
         .btn-add { background: #334155; padding: 7px 14px; font-size: 12.5px; margin-bottom: 12px; }
         .btn-remove { background: #ef4444; padding: 9px 11px; font-size: 13px; }
         .btn-view { background: #0284c7; padding: 5px 9px; font-size: 12px; margin-right: 4px; }
@@ -171,7 +293,7 @@
         .detail-info-card.gold-top { border-top-color: var(--gold); }
         .detail-info-card h3 { margin: 0 0 8px; font-size: 14px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
 
-        /* Modals (API Settings & Edit / Partial Return) */
+        /* Modals */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -187,14 +309,14 @@
         .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
         .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
-        /* Single Customer Invoice Full-Page A5 Fit (Clean No-URL Print) */
+        /* Single Customer Invoice Full-Page A5 Fit */
         @page { size: A5 portrait; margin: 0mm; }
         @media print {
             html, body {
                 width: 100%; height: auto !important; margin: 0 !important; padding: 0 !important;
                 background: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
             }
-            .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay { display: none !important; }
+            .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay { display: none !important; }
             #printWrapper {
                 display: block !important;
                 width: 100%; padding: 6mm !important;
@@ -238,6 +360,72 @@
         <img src="Tortoise_collective logo NEW EDITION.png" alt="Tortoise Collective">
         <div class="splash-title">TORTOISE COLLECTIVE</div>
         <div class="splash-sub">Curated with care, made for everyday moments.</div>
+    </div>
+
+    <!-- Modern Glassmorphism Security Lock Screen -->
+    <div id="pinLockOverlay">
+        <div class="glass-lock-card">
+            <img src="Tortoise_collective logo NEW EDITION.png" alt="Tortoise Collective" class="lock-logo">
+            <div class="lock-title" id="lockTitle">TORTOISE COLLECTIVE</div>
+            <div class="lock-sub" id="lockSub">Enter 4-Digit PIN or Use Face ID / Fingerprint</div>
+
+            <!-- Keypad Unlock View -->
+            <div id="keypadView">
+                <div class="pin-dots" id="pinDots">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="lock-msg" id="lockMsg"></div>
+
+                <div class="keypad-grid">
+                    <div class="key-btn" onclick="pressPinDigit('1')">1</div>
+                    <div class="key-btn" onclick="pressPinDigit('2')">2</div>
+                    <div class="key-btn" onclick="pressPinDigit('3')">3</div>
+                    <div class="key-btn" onclick="pressPinDigit('4')">4</div>
+                    <div class="key-btn" onclick="pressPinDigit('5')">5</div>
+                    <div class="key-btn" onclick="pressPinDigit('6')">6</div>
+                    <div class="key-btn" onclick="pressPinDigit('7')">7</div>
+                    <div class="key-btn" onclick="pressPinDigit('8')">8</div>
+                    <div class="key-btn" onclick="pressPinDigit('9')">9</div>
+                    <div class="key-btn key-bio" id="bioKeyBtn" onclick="triggerBiometricUnlock()" title="Face ID / Fingerprint">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                            <circle cx="12" cy="11" r="3"/>
+                            <path d="M7 17c1.5-2 8.5-2 10 0"/>
+                        </svg>
+                    </div>
+                    <div class="key-btn" onclick="pressPinDigit('0')">0</div>
+                    <div class="key-btn key-action" onclick="backspacePin()">⌫</div>
+                </div>
+
+                <button type="button" class="lock-link-btn" onclick="showForgotPinView()">Forgot PIN?</button>
+            </div>
+
+            <!-- First-Time Setup View -->
+            <div id="setupPinView" class="lock-form-box" style="display:none;">
+                <label>Create 4-Digit Security PIN</label>
+                <input type="password" id="setupNewPin" maxlength="4" inputmode="numeric" placeholder="e.g. 2580">
+                <label>Master Recovery Key (Used if you forget PIN)</label>
+                <input type="text" id="setupRecoveryKey" placeholder="e.g. Your secret word or birth year">
+                <div class="lock-msg" id="setupMsg"></div>
+                <button type="button" class="btn-full btn-gold" onclick="saveInitialSecuritySetup()">Save PIN & Activate Lock</button>
+            </div>
+
+            <!-- Forgot PIN Recovery View -->
+            <div id="forgotPinView" class="lock-form-box" style="display:none;">
+                <label>Enter Your Master Recovery Key</label>
+                <input type="text" id="recoverKeyInput" placeholder="Enter your secret recovery key">
+                <label>Set New 4-Digit PIN</label>
+                <input type="password" id="recoverNewPin" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN">
+                <div class="lock-msg" id="recoverMsg"></div>
+                <button type="button" class="btn-full btn-gold" onclick="resetPinWithRecovery()">Reset PIN & Unlock</button>
+                <div style="text-align:center; margin-top:8px;">
+                    <button type="button" class="lock-link-btn" onclick="backToKeypadView()">← Back to Keypad</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Print Container -->
@@ -359,11 +547,19 @@
         </div>
     </div>
 
-    <!-- Steadfast API Setup Modal -->
+    <!-- Steadfast API, Biometric & Security Settings Modal -->
     <div id="apiModal" class="modal-overlay">
         <div class="modal-card">
-            <h3>Steadfast Courier API Settings</h3>
-            <p style="font-size:12px; color:#64748b; margin-top:0;">Keys are synced safely to your private Firebase Cloud so they stay hidden from public GitHub code.</p>
+            <h3>API, Face ID / Fingerprint & Security Settings</h3>
+            <p style="font-size:12px; color:#64748b; margin-top:0;">Settings are synced safely to your private Firebase Cloud so they stay hidden from public code.</p>
+            
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:14px;">
+                <strong style="font-size:13px; color:var(--primary);">Biometric Unlock (iPhone Face ID / Android Fingerprint)</strong>
+                <p style="font-size:11.5px; color:#475569; margin:4px 0 8px;">Register this device's Face ID or Fingerprint sensor for instant one-touch unlock.</p>
+                <button type="button" class="btn-gold btn-sm" onclick="registerBiometricDevice()">Enable Face ID / Fingerprint on This Device</button>
+                <span id="bioStatusText" style="font-size:11.5px; color:#10b981; font-weight:600; margin-left:8px;"></span>
+            </div>
+
             <div class="form-group">
                 <label>Steadfast API Key</label>
                 <input type="text" id="sfApiKeyInput" placeholder="Enter API Key">
@@ -372,13 +568,23 @@
                 <label>Steadfast Secret Key</label>
                 <input type="password" id="sfSecretKeyInput" placeholder="Enter Secret Key">
             </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>Change 4-Digit PIN (Optional)</label>
+                    <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN">
+                </div>
+                <div class="form-group">
+                    <label>Update Master Recovery Key</label>
+                    <input type="text" id="newRecoveryInput" placeholder="Secret recovery word">
+                </div>
+            </div>
             <div class="form-group">
                 <label>CORS Proxy URL (Optional — Leave blank for direct API)</label>
                 <input type="text" id="sfProxyInput" placeholder="https://your-worker.workers.dev">
             </div>
             <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
                 <button type="button" style="background:#64748b;" onclick="closeApiModal()">Cancel</button>
-                <button type="button" class="btn-gold" onclick="saveApiSettings()">Save API Keys</button>
+                <button type="button" class="btn-gold" onclick="saveApiSettings()">Save All Settings</button>
             </div>
         </div>
     </div>
@@ -395,10 +601,11 @@
             </div>
             <div class="header-actions">
                 <button type="button" class="btn-outline" id="syncCourierBtn" onclick="autoSyncAllCouriers(true)">Sync Courier</button>
-                <button type="button" class="btn-outline" onclick="openApiModal()">API Setup</button>
+                <button type="button" class="btn-outline" onclick="openApiModal()">Settings & Face ID</button>
                 <button type="button" class="btn-outline" onclick="syncFromCloud()">Refresh Cloud</button>
                 <button type="button" class="btn-outline" onclick="exportSteadfastCSV()">Courier CSV</button>
                 <button type="button" class="btn-outline" onclick="backupData()">Backup JSON</button>
+                <button type="button" class="btn-lock" onclick="lockAppNow()">Lock App</button>
             </div>
         </header>
 
@@ -622,8 +829,282 @@
     </div>
 
     <script>
+        // Firebase Realtime Database URL
+        const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const dbBase = FIREBASE_DB_URL.replace(/\/$/, "");
+        const isCloudConfigured = dbBase.startsWith("http");
+
+        let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
+        let sfConfig = JSON.parse(localStorage.getItem('tc_sf_config')) || { apiKey: '', secretKey: '', proxyUrl: '' };
+        let securityData = JSON.parse(localStorage.getItem('tc_security')) || { pin: '', recoveryKey: '' };
+        let currentPinBuffer = '';
+        let lastInvoiceText = '';
+        let activeDetailIndex = -1;
+        let activeDetailWhatsAppText = '';
+
+        // ==========================================
+        // MODERN GLASSMORPHISM LOCK + BIOMETRICS
+        // ==========================================
+        async function initSecuritySystem() {
+            const overlay = document.getElementById('pinLockOverlay');
+            if (sessionStorage.getItem('tc_unlocked') === 'true') {
+                overlay.style.display = 'none';
+                syncFromCloud();
+                return;
+            }
+
+            if (isCloudConfigured) {
+                try {
+                    const res = await fetch(`${dbBase}/settings/security.json`);
+                    const cloudSec = await res.json();
+                    if (cloudSec && cloudSec.pin) {
+                        securityData = cloudSec;
+                        localStorage.setItem('tc_security', JSON.stringify(securityData));
+                    }
+                } catch (e) {}
+            }
+
+            if (!securityData.pin) {
+                document.getElementById('lockTitle').innerText = "ACTIVATE APP LOCK";
+                document.getElementById('lockSub').innerText = "Create your 4-Digit PIN & Recovery Key";
+                document.getElementById('keypadView').style.display = 'none';
+                document.getElementById('setupPinView').style.display = 'block';
+            } else {
+                backToKeypadView();
+                // Auto-prompt Face ID / Fingerprint if already enrolled on this device
+                if (localStorage.getItem('tc_bio_cred_id')) {
+                    setTimeout(() => triggerBiometricUnlock(true), 1350);
+                }
+            }
+        }
+
+        function updatePinDotsUI() {
+            const dots = document.querySelectorAll('#pinDots .pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < currentPinBuffer.length) dot.classList.add('filled');
+                else dot.classList.remove('filled');
+            });
+        }
+
+        function pressPinDigit(digit) {
+            if (currentPinBuffer.length >= 4) return;
+            currentPinBuffer += digit;
+            document.getElementById('lockMsg').innerText = '';
+            updatePinDotsUI();
+
+            if (currentPinBuffer.length === 4) {
+                setTimeout(() => verifyPinBuffer(), 120);
+            }
+        }
+
+        function backspacePin() {
+            currentPinBuffer = currentPinBuffer.slice(0, -1);
+            updatePinDotsUI();
+        }
+
+        function verifyPinBuffer() {
+            if (currentPinBuffer === String(securityData.pin)) {
+                unlockSuccess();
+            } else {
+                const dotsWrap = document.getElementById('pinDots');
+                dotsWrap.classList.add('shake');
+                document.getElementById('lockMsg').innerText = "Incorrect PIN. Try again.";
+                setTimeout(() => {
+                    dotsWrap.classList.remove('shake');
+                    currentPinBuffer = '';
+                    updatePinDotsUI();
+                }, 450);
+            }
+        }
+
+        function unlockSuccess() {
+            sessionStorage.setItem('tc_unlocked', 'true');
+            currentPinBuffer = '';
+            updatePinDotsUI();
+            document.getElementById('pinLockOverlay').style.display = 'none';
+            syncFromCloud();
+        }
+
+        async function saveInitialSecuritySetup() {
+            const pin = document.getElementById('setupNewPin').value.trim();
+            const rec = document.getElementById('setupRecoveryKey').value.trim();
+            const msg = document.getElementById('setupMsg');
+
+            if (!/^\d{4}$/.test(pin)) {
+                msg.innerText = "PIN must be exactly 4 digits (numbers).";
+                return;
+            }
+            if (rec.length < 3) {
+                msg.innerText = "Enter a Recovery Key (at least 3 characters).";
+                return;
+            }
+
+            securityData = { pin: pin, recoveryKey: rec };
+            localStorage.setItem('tc_security', JSON.stringify(securityData));
+
+            if (isCloudConfigured) {
+                try {
+                    await fetch(`${dbBase}/settings/security.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(securityData)
+                    });
+                } catch (e) {}
+            }
+
+            unlockSuccess();
+            // Offer immediate Face ID / Fingerprint enrollment
+            if (window.PublicKeyCredential) {
+                setTimeout(() => {
+                    if (confirm("PIN Activated! Would you like to enable iPhone Face ID / Android Fingerprint on this device now?")) {
+                        registerBiometricDevice();
+                    }
+                }, 400);
+            }
+        }
+
+        function showForgotPinView() {
+            document.getElementById('keypadView').style.display = 'none';
+            document.getElementById('setupPinView').style.display = 'none';
+            document.getElementById('forgotPinView').style.display = 'block';
+            document.getElementById('lockTitle').innerText = "RESET SECURITY PIN";
+            document.getElementById('lockSub').innerText = "Verify your Master Recovery Key";
+            document.getElementById('recoverMsg').innerText = '';
+        }
+
+        function backToKeypadView() {
+            currentPinBuffer = '';
+            updatePinDotsUI();
+            document.getElementById('forgotPinView').style.display = 'none';
+            document.getElementById('setupPinView').style.display = 'none';
+            document.getElementById('keypadView').style.display = 'block';
+            document.getElementById('lockTitle').innerText = "TORTOISE COLLECTIVE";
+            document.getElementById('lockSub').innerText = "Enter 4-Digit PIN or Use Face ID / Fingerprint";
+            document.getElementById('lockMsg').innerText = '';
+        }
+
+        async function resetPinWithRecovery() {
+            const enteredKey = document.getElementById('recoverKeyInput').value.trim();
+            const newPin = document.getElementById('recoverNewPin').value.trim();
+            const msg = document.getElementById('recoverMsg');
+
+            if (!securityData.recoveryKey || enteredKey.toLowerCase() !== securityData.recoveryKey.toLowerCase()) {
+                msg.innerText = "Recovery Key does not match!";
+                return;
+            }
+            if (!/^\d{4}$/.test(newPin)) {
+                msg.innerText = "New PIN must be exactly 4 digits.";
+                return;
+            }
+
+            securityData.pin = newPin;
+            localStorage.setItem('tc_security', JSON.stringify(securityData));
+            if (isCloudConfigured) {
+                try {
+                    await fetch(`${dbBase}/settings/security.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(securityData)
+                    });
+                } catch (e) {}
+            }
+            alert("PIN Reset Successfully!");
+            unlockSuccess();
+        }
+
+        // WebAuthn Biometric Registration (Face ID / Touch ID / Android Fingerprint)
+        async function registerBiometricDevice() {
+            if (!window.PublicKeyCredential) {
+                return alert("Biometric sensor is not supported on this browser.");
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                window.crypto.getRandomValues(userId);
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: challenge,
+                        rp: { name: "Tortoise Collective" },
+                        user: {
+                            id: userId,
+                            name: "owner@tortoisecollective",
+                            displayName: "Tortoise Collective Owner"
+                        },
+                        pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+                        authenticatorSelection: {
+                            authenticatorAttachment: "platform",
+                            userVerification: "required"
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (credential) {
+                    const rawIdArr = Array.from(new Uint8Array(credential.rawId));
+                    localStorage.setItem('tc_bio_cred_id', JSON.stringify(rawIdArr));
+                    const statusEl = document.getElementById('bioStatusText');
+                    if (statusEl) statusEl.innerText = "✓ Enabled on this device";
+                    alert("Face ID / Fingerprint enabled! Next time you can unlock with a single touch.");
+                }
+            } catch (err) {
+                alert("Could not activate Biometrics. Make sure Face ID / Fingerprint is set up in your phone settings.");
+            }
+        }
+
+        async function triggerBiometricUnlock(isAuto = false) {
+            const storedId = localStorage.getItem('tc_bio_cred_id');
+            if (!storedId) {
+                if (!isAuto) {
+                    document.getElementById('lockMsg').innerText = "Unlock with PIN first, then enable Face ID in Settings.";
+                }
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const credId = new Uint8Array(JSON.parse(storedId));
+
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: challenge,
+                        allowCredentials: [{ id: credId, type: "public-key" }],
+                        userVerification: "required",
+                        timeout: 60000
+                    }
+                });
+                if (assertion) {
+                    unlockSuccess();
+                }
+            } catch (err) {
+                if (!isAuto) {
+                    document.getElementById('lockMsg').innerText = "Biometric cancelled. Enter your 4-digit PIN.";
+                }
+            }
+        }
+
+        function lockAppNow() {
+            sessionStorage.removeItem('tc_unlocked');
+            backToKeypadView();
+            document.getElementById('pinLockOverlay').style.display = 'flex';
+        }
+
+        // Physical Keyboard Support for PIN Keypad
+        window.addEventListener('keydown', (e) => {
+            const overlay = document.getElementById('pinLockOverlay');
+            const keypadView = document.getElementById('keypadView');
+            if (overlay.style.display !== 'none' && keypadView.style.display !== 'none') {
+                if (/^[0-9]$/.test(e.key)) pressPinDigit(e.key);
+                else if (e.key === 'Backspace') backspacePin();
+            }
+        });
+
+        // ==========================================
+        // CORE ORDER & COURIER LOGIC
+        // ==========================================
         function getTodayFormattedGB() {
-            return new Date().toLocaleDateString('en-GB'); // DD/MM/YYYY
+            return new Date().toLocaleDateString('en-GB');
         }
 
         function setDefaultDate() {
@@ -636,12 +1117,14 @@
                 dateInput.value = `${yyyy}-${mm}-${dd}`;
             }
         }
+
         window.addEventListener('DOMContentLoaded', () => {
             setDefaultDate();
             setTimeout(() => {
                 const splash = document.getElementById('splashScreen');
                 if (splash) splash.classList.add('hide');
             }, 1200);
+            initSecuritySystem();
         });
 
         function handleDeliveryModeChange(mode) {
@@ -676,22 +1159,13 @@
             return sfRawStatus.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
         }
 
-        // Firebase Realtime Database URL
-        const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
-        const dbBase = FIREBASE_DB_URL.replace(/\/$/, "");
-        const isCloudConfigured = dbBase.startsWith("http");
-
-        let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
-        let sfConfig = JSON.parse(localStorage.getItem('tc_sf_config')) || { apiKey: '', secretKey: '', proxyUrl: '' };
-        let lastInvoiceText = '';
-        let activeDetailIndex = -1;
-        let activeDetailWhatsAppText = '';
-
-        // API Settings Modal Functions
         function openApiModal() {
             document.getElementById('sfApiKeyInput').value = sfConfig.apiKey || '';
             document.getElementById('sfSecretKeyInput').value = sfConfig.secretKey || '';
             document.getElementById('sfProxyInput').value = sfConfig.proxyUrl || '';
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('newRecoveryInput').value = securityData.recoveryKey || '';
+            document.getElementById('bioStatusText').innerText = localStorage.getItem('tc_bio_cred_id') ? "✓ Enabled on this device" : "";
             document.getElementById('apiModal').style.display = 'flex';
         }
         function closeApiModal() {
@@ -704,15 +1178,32 @@
                 proxyUrl: document.getElementById('sfProxyInput').value.trim().replace(/\/$/, '')
             };
             localStorage.setItem('tc_sf_config', JSON.stringify(sfConfig));
+
+            const newPin = document.getElementById('newPinInput').value.trim();
+            const newRec = document.getElementById('newRecoveryInput').value.trim();
+            if (newPin) {
+                if (!/^\d{4}$/.test(newPin)) return alert('New PIN must be exactly 4 digits.');
+                securityData.pin = newPin;
+            }
+            if (newRec) securityData.recoveryKey = newRec;
+            localStorage.setItem('tc_security', JSON.stringify(securityData));
+
             closeApiModal();
             if (isCloudConfigured) {
                 try {
-                    await fetch(`${dbBase}/settings/steadfast.json`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(sfConfig)
-                    });
-                    alert('Steadfast API Keys saved & synced across all your devices!');
+                    await Promise.all([
+                        fetch(`${dbBase}/settings/steadfast.json`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(sfConfig)
+                        }),
+                        fetch(`${dbBase}/settings/security.json`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(securityData)
+                        })
+                    ]);
+                    alert('Settings, API Keys & Security PIN synced across all your devices!');
                 } catch (e) {
                     alert('Saved locally (Cloud sync will retry later).');
                 }
@@ -729,16 +1220,22 @@
             }
             try {
                 badge.innerText = "Syncing...";
-                const [ordersRes, settingsRes] = await Promise.all([
+                const [ordersRes, settingsRes, secRes] = await Promise.all([
                     fetch(`${dbBase}/orders.json`),
-                    fetch(`${dbBase}/settings/steadfast.json`)
+                    fetch(`${dbBase}/settings/steadfast.json`),
+                    fetch(`${dbBase}/settings/security.json`)
                 ]);
                 const data = await ordersRes.json();
                 const cloudSf = await settingsRes.json();
+                const cloudSec = await secRes.json();
 
                 if (cloudSf && cloudSf.apiKey) {
                     sfConfig = cloudSf;
                     localStorage.setItem('tc_sf_config', JSON.stringify(sfConfig));
+                }
+                if (cloudSec && cloudSec.pin) {
+                    securityData = cloudSec;
+                    localStorage.setItem('tc_security', JSON.stringify(securityData));
                 }
 
                 if (data) {
@@ -752,7 +1249,6 @@
                 if (orders.length > 0) renderInvoicePreview(orders[0]);
                 updateDashboard();
 
-                // Automatically sync Steadfast courier statuses in background
                 autoSyncAllCouriers(false);
             } catch (err) {
                 badge.innerText = "Offline (Saved Locally)";
@@ -780,13 +1276,11 @@
             }
         }
 
-        // Steadfast API Helper
         function getSteadfastEndpoint(path) {
             if (sfConfig.proxyUrl) return `${sfConfig.proxyUrl}${path}`;
             return `https://portal.packzy.com/api/v1${path}`;
         }
 
-        // Auto-Sync All Active Couriers (Exact Status Match)
         async function autoSyncAllCouriers(showAlert = false) {
             if (!sfConfig.apiKey || !sfConfig.secretKey) {
                 if (showAlert) openApiModal();
@@ -833,7 +1327,6 @@
             }
         }
 
-        // Customer History & Direct Steadfast Fraud Checker Link
         let phoneCheckTimer = null;
         function onPhoneInput(val) {
             clearTimeout(phoneCheckTimer);
@@ -888,7 +1381,7 @@
 
         async function bookSteadfastParcel(orderObj) {
             if (!sfConfig.apiKey || !sfConfig.secretKey) {
-                return { success: false, message: 'API Key not configured. Click "API Setup" in the top bar first.' };
+                return { success: false, message: 'API Key not configured. Click "Settings & Face ID" in the top bar first.' };
             }
             const payload = {
                 invoice: orderObj.id.replace('#', ''),
@@ -972,7 +1465,6 @@
             }
         }
 
-        // Order Edit & Partial Return Modal Logic
         function openEditOrderModal(index) {
             const ord = orders[index];
             if (!ord) return;
@@ -1194,7 +1686,6 @@
             lastInvoiceText = buildWhatsAppText(ord);
         }
 
-        // Open Full-Screen Dedicated Order Page
         function openOrderDetailPage(index) {
             const ord = orders[index];
             if (!ord) return;
@@ -1333,8 +1824,8 @@
             const customDateRaw = document.getElementById('customFilterDate').value;
             const statusFilter = document.getElementById('statusFilter').value;
 
-            const todayStr = getTodayFormattedGB(); // DD/MM/YYYY
-            const currentMonthYear = todayStr.slice(3); // MM/YYYY
+            const todayStr = getTodayFormattedGB();
+            const currentMonthYear = todayStr.slice(3);
             const customDateGB = customDateRaw ? new Date(customDateRaw + 'T00:00:00').toLocaleDateString('en-GB') : '';
 
             tbody.innerHTML = '';
@@ -1358,7 +1849,6 @@
                 else if (ord.status === 'Delivered' || ord.status === 'Partial Return') deliveredCount++;
                 else if (ord.status === 'Returned') returnedCount++;
 
-                // Filtering Logic
                 const textMatch = ord.name.toLowerCase().includes(query) || ord.phone.includes(query) || ord.id.toLowerCase().includes(query);
                 if (!textMatch) return;
 
@@ -1517,8 +2007,6 @@
                 await saveToCloud();
             }
         }
-
-        syncFromCloud();
     </script>
 </body>
 </html>
