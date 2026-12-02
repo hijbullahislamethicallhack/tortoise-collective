@@ -419,41 +419,57 @@
         /* Single Customer Invoice Full-Page Fit + Statement-Style Frame & Watermark */
         @page { size: A5 portrait; margin: 6mm; }
         @media print {
-            html, body {
-                width: 100%; height: 100%; margin: 0 !important; padding: 0 !important;
-                background: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-            }
-            .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay { display: none !important; }
-            #printWrapper {
-                display: block !important;
-                width: 100%;
-                height: 100%;
-                padding: 0 !important;
-            }
-            #printWrapper > .invoice-box,
-            #printWrapper > div > .invoice-box {
-                display: flex !important;
-                flex-direction: column;
-                justify-content: space-between;
-                min-height: calc(100vh - 12mm);
-                width: 100%;
-                border: 2px solid #1b4332 !important;
-                border-radius: 8px !important;
-                padding: 18px 20px !important;
-                box-shadow: none !important;
-                background: #ffffff !important;
-            }
-            #printWrapper .inv-table {
-                margin: 14px 0 !important;
-                flex-grow: 1;
-            }
-            #printWrapper .inv-watermark img {
-                width: 68%;
-                max-width: 320px;
-                opacity: 0.09 !important;
-            }
-        }
-        #printWrapper { display: none; }
+      @page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  html, body {
+    width: 100%;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* প্রিন্টের সময় অপ্রয়োজনীয় বাটন বা নেভিগেশন লুকানো */
+  .no-print, button, nav, header.app-header {
+    display: none !important;
+  }
+
+  /* মোবাইল ও পিসি দুটোতেই ১ পৃষ্ঠায় ফিট করার জন্য ইনভয়েস বক্স */
+  .invoice-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 275mm !important; /* A4 পৃষ্ঠার ভেতরে বর্ডারসহ ১ পাতায় রাখতে */
+    max-height: 278mm !important;
+    margin: 0 auto !important;
+    padding: 12mm 14mm !important;
+    box-sizing: border-box !important;
+    border: 2px solid #1b4332 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: hidden !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .invoice-box table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-bottom: 8px !important;
+  }
+
+  .invoice-box th,
+  .invoice-box td {
+    padding: 5px 6px !important;
+    font-size: 11.5px !important;
+  }
+}
 
         /* Custom Branded Splash Screen */
         #splashScreen {
