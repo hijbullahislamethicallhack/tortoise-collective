@@ -1,14 +1,11 @@
 {
-  "id": "./",
   "name": "Tortoise Collective",
-  "short_name": "Tortoise Collective",
-  "description": "Tortoise Collective — Cloud Order & Courier Manager",
-  "start_url": "./index.html",
+  "short_name": "Tortoise",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#1b4332",
-  "theme_color": "#1b4332",
+  "background_color": "#ffffff",
+  "theme_color": "#143d2b",
   "icons": [
     {
       "src": "Tortoise_collective%20logo%20NEW%20EDITION.png",
