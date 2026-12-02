@@ -388,23 +388,70 @@
         .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
         .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
-        /* Single Customer Invoice Full-Page A5 Fit */
-        @page { size: A5 portrait; margin: 0mm; }
+        /* Watermark Logo Layer Inside Invoice */
+        .invoice-box {
+            overflow: hidden;
+        }
+        .invoice-box > *:not(.inv-watermark) {
+            position: relative;
+            z-index: 2;
+        }
+        .inv-watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .inv-watermark img {
+            width: 62%;
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+            opacity: 0.08;
+            transform: rotate(-12deg);
+            filter: grayscale(15%);
+        }
+
+        /* Single Customer Invoice Full-Page Fit + Statement-Style Frame & Watermark */
+        @page { size: A5 portrait; margin: 6mm; }
         @media print {
             html, body {
-                width: 100%; height: auto !important; margin: 0 !important; padding: 0 !important;
+                width: 100%; height: 100%; margin: 0 !important; padding: 0 !important;
                 background: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
             }
             .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay { display: none !important; }
             #printWrapper {
                 display: block !important;
-                width: 100%; padding: 6mm !important;
+                width: 100%;
+                height: 100%;
+                padding: 0 !important;
             }
-            #printWrapper .invoice-box {
-                display: block !important;
-                border: 2px solid #1b4332 !important; padding: 18px !important; box-shadow: none !important;
+            #printWrapper > .invoice-box,
+            #printWrapper > div > .invoice-box {
+                display: flex !important;
+                flex-direction: column;
+                justify-content: space-between;
+                min-height: calc(100vh - 12mm);
+                width: 100%;
+                border: 2px solid #1b4332 !important;
+                border-radius: 8px !important;
+                padding: 18px 20px !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
             }
-            #printWrapper .inv-table { margin: 15px 0 !important; }
+            #printWrapper .inv-table {
+                margin: 14px 0 !important;
+                flex-grow: 1;
+            }
+            #printWrapper .inv-watermark img {
+                width: 68%;
+                max-width: 320px;
+                opacity: 0.09 !important;
+            }
         }
         #printWrapper { display: none; }
 
@@ -821,6 +868,9 @@
             <div class="card" id="invoicePreviewCard">
                 <h2>2. Latest Invoice Preview</h2>
                 <div class="invoice-box" id="invoiceArea">
+                    <div class="inv-watermark" aria-hidden="true">
+                        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="">
+                    </div>
                     <div class="inv-top">
                         <div class="inv-brand">
                             <img id="invLogo" src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
@@ -939,7 +989,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
             });
         }
 
@@ -1871,6 +1921,9 @@
 
             return `
                 <div class="invoice-box">
+                    <div class="inv-watermark" aria-hidden="true">
+                        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="">
+                    </div>
                     <div class="inv-top">
                         <div class="inv-brand">
                             <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
