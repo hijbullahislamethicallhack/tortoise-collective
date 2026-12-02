@@ -269,45 +269,15 @@
         .badge-local { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
         .badge-partial { display: inline-block; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
 
-        /* Invoice Preview (Redesigned Clean Executive Invoice) */
-        .invoice-box {
-            border: 2px solid var(--primary);
-            padding: 20px;
-            border-radius: 10px;
-            background: #ffffff;
-            position: relative;
-            overflow: hidden;
-            transition: box-shadow 0.3s, border-color 0.3s;
-        }
-        .invoice-box > *:not(.inv-watermark) {
-            position: relative;
-            z-index: 2;
-        }
-        .inv-watermark {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .inv-watermark img {
-            width: 52%;
-            max-width: 230px;
-            max-height: 230px;
-            object-fit: contain;
-            opacity: 0.055;
-            transform: rotate(-12deg);
-            filter: grayscale(10%);
-        }
+        /* Invoice Preview */
+        .invoice-box { border: 1.5px solid #cbd5e1; padding: 20px; border-radius: 8px; background: #ffffff; position: relative; transition: box-shadow 0.3s, border-color 0.3s; }
         .inv-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
         .inv-brand { display: flex; align-items: center; gap: 10px; }
-        .inv-logo { width: 58px; height: 58px; object-fit: contain; border-radius: 50%; border: 1.5px solid var(--gold); padding: 2px; background: #fff; flex-shrink: 0; }
-        .inv-brand-text h3 { margin: 0; font-size: 17px; color: var(--primary); letter-spacing: 0.6px; }
+        .inv-logo { width: 60px; height: 60px; object-fit: contain; border-radius: 50%; border: 1.5px solid var(--gold); padding: 2px; background: #fff; flex-shrink: 0; }
+        .inv-brand-text h3 { margin: 0; font-size: 17px; color: var(--primary); letter-spacing: 0.5px; }
         .inv-brand-text p { margin: 2px 0; font-size: 11px; color: #64748b; }
         .inv-meta { text-align: right; flex-shrink: 0; }
-        .inv-meta h4 { margin: 0; font-size: 16px; color: var(--gold); letter-spacing: 1.2px; }
+        .inv-meta h4 { margin: 0; font-size: 16px; color: var(--gold); letter-spacing: 1px; }
         .inv-meta p { margin: 3px 0 0; font-size: 12px; color: #334155; }
 
         .inv-customer { background: #f8fafc; padding: 10px 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; border-left: 4px solid var(--primary); }
@@ -316,7 +286,7 @@
         .inv-table td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; font-size: 13px; }
         .inv-total { text-align: right; font-size: 13.5px; line-height: 1.8; }
         .cod-box { font-size: 15px; font-weight: bold; color: var(--primary); background: #ecfdf5; padding: 6px 12px; border-radius: 6px; display: inline-block; margin-top: 5px; border: 1.5px solid #6ee7b7; }
-        .inv-footer { text-align: center; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569; }
+        .inv-footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569; }
         .inv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 
         /* History Table & Filters */
@@ -418,121 +388,23 @@
         .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
         .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
-        /* Redesigned Full-Page Standard A4 PDF & Print Fit (PC, Android & iPhone) */
-        @page {
-            size: A4 portrait;
-            margin: 8mm;
-        }
+        /* Single Customer Invoice Full-Page A5 Fit */
+        @page { size: A5 portrait; margin: 0mm; }
         @media print {
             html, body {
-                width: 100% !important;
-                height: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
+                width: 100%; height: auto !important; margin: 0 !important; padding: 0 !important;
+                background: #ffffff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
             }
-            .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay {
-                display: none !important;
-            }
+            .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay { display: none !important; }
             #printWrapper {
                 display: block !important;
-                width: 100% !important;
-                height: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
+                width: 100%; padding: 6mm !important;
             }
             #printWrapper .invoice-box {
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
-                width: 100% !important;
-                min-height: 277mm !important;
-                max-height: 277mm !important;
-                margin: 0 !important;
-                padding: 14mm 14mm 12mm 14mm !important;
-                border: 2px solid #1b4332 !important;
-                border-radius: 8px !important;
-                box-shadow: none !important;
-                background: #ffffff !important;
-                overflow: hidden !important;
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
+                display: block !important;
+                border: 2px solid #1b4332 !important; padding: 18px !important; box-shadow: none !important;
             }
-            #printWrapper .inv-watermark {
-                position: absolute !important;
-                inset: 0 !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                z-index: 1 !important;
-            }
-            #printWrapper .inv-watermark img {
-                width: 280px !important;
-                max-width: 280px !important;
-                max-height: 280px !important;
-                opacity: 0.055 !important;
-                transform: rotate(-12deg) !important;
-            }
-            #printWrapper .inv-top {
-                padding-bottom: 12px !important;
-                margin-bottom: 14px !important;
-                border-bottom: 2.5px solid #c59b27 !important;
-            }
-            #printWrapper .inv-logo {
-                width: 68px !important;
-                height: 68px !important;
-            }
-            #printWrapper .inv-brand-text h3 {
-                font-size: 20px !important;
-            }
-            #printWrapper .inv-brand-text p {
-                font-size: 12px !important;
-            }
-            #printWrapper .inv-meta h4 {
-                font-size: 20px !important;
-            }
-            #printWrapper .inv-meta p {
-                font-size: 13px !important;
-            }
-            #printWrapper .inv-customer {
-                padding: 12px 14px !important;
-                font-size: 13.5px !important;
-                line-height: 1.65 !important;
-                margin-bottom: 14px !important;
-            }
-            #printWrapper .inv-table {
-                margin: 14px 0 auto 0 !important;
-            }
-            #printWrapper .inv-table th {
-                background: #1b4332 !important;
-                color: #ffffff !important;
-                padding: 10px 12px !important;
-                font-size: 13px !important;
-            }
-            #printWrapper .inv-table td {
-                padding: 9px 12px !important;
-                font-size: 13px !important;
-                border-bottom: 1px solid #cbd5e1 !important;
-            }
-            #printWrapper .inv-total {
-                margin-top: 18px !important;
-                font-size: 14px !important;
-                line-height: 1.85 !important;
-            }
-            #printWrapper .cod-box {
-                font-size: 16px !important;
-                padding: 8px 16px !important;
-                margin-top: 8px !important;
-            }
-            #printWrapper .inv-footer {
-                margin-top: 18px !important;
-                padding-top: 12px !important;
-                font-size: 12px !important;
-                border-top: 1.5px dashed #94a3b8 !important;
-            }
+            #printWrapper .inv-table { margin: 15px 0 !important; }
         }
         #printWrapper { display: none; }
 
@@ -545,7 +417,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            z-index: 999999;
+            z-index: 99999;
             transition: opacity 0.45s ease, visibility 0.45s ease;
         }
         #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -949,9 +821,6 @@
             <div class="card" id="invoicePreviewCard">
                 <h2>2. Latest Invoice Preview</h2>
                 <div class="invoice-box" id="invoiceArea">
-                    <div class="inv-watermark" aria-hidden="true">
-                        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="">
-                    </div>
                     <div class="inv-top">
                         <div class="inv-brand">
                             <img id="invLogo" src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
@@ -1070,7 +939,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
 
@@ -1196,6 +1065,7 @@
                 return;
             }
 
+            // Show cached PIN state immediately so lock works on the very first millisecond
             if (securityData.pin) {
                 backToKeypadView();
             } else {
@@ -1205,6 +1075,7 @@
                 document.getElementById('setupPinView').style.display = 'block';
             }
 
+            // Background sync of security settings without wiping an active PIN entry
             await ensureFirebaseAuth();
             if (isCloudConfigured) {
                 try {
@@ -1738,7 +1609,7 @@
         let phoneCheckTimer = null;
         function onPhoneInput(val) {
             clearTimeout(phoneCheckTimer);
-            const clean = String(val || '').replace(/\D/g, '');
+            const clean = val.replace(/\D/g, '');
             if (clean.length === 11) {
                 phoneCheckTimer = setTimeout(() => checkCustomerHistory(), 400);
             } else {
@@ -1753,7 +1624,7 @@
 
         function checkCustomerHistory() {
             const rawPhone = document.getElementById('custPhone').value.trim();
-            const cleanPhone = String(rawPhone || '').replace(/\D/g, '');
+            const cleanPhone = rawPhone.replace(/\D/g, '');
             const box = document.getElementById('fraudResultBox');
 
             if (cleanPhone.length < 11) {
@@ -1761,7 +1632,7 @@
                 return;
             }
 
-            const pastOrders = orders.filter(o => String(o && o.phone || '').replace(/\D/g, '') === cleanPhone);
+            const pastOrders = orders.filter(o => o.phone.replace(/\D/g, '') === cleanPhone);
             const pastDelivered = pastOrders.filter(o => o.status === 'Delivered').length;
             const pastReturned = pastOrders.filter(o => o.status === 'Returned').length;
 
@@ -2000,9 +1871,6 @@
 
             return `
                 <div class="invoice-box">
-                    <div class="inv-watermark" aria-hidden="true">
-                        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="">
-                    </div>
                     <div class="inv-top">
                         <div class="inv-brand">
                             <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
@@ -2198,15 +2066,12 @@
             const printWrapper = document.getElementById('printWrapper');
             printWrapper.innerHTML = htmlString;
 
-            const cleanId = String(invIdText || 'INV').replace('#', '').trim();
-            const cleanName = String(custNameText || 'Customer').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const cleanId = invIdText.replace('#', '');
+            const cleanName = custNameText.replace(/\s+/g, '_');
             const originalTitle = document.title;
             document.title = `Invoice_${cleanId}_${cleanName}`;
 
-            let cleaned = false;
             const cleanup = () => {
-                if (cleaned) return;
-                cleaned = true;
                 document.title = originalTitle;
                 printWrapper.innerHTML = '';
                 window.removeEventListener('afterprint', cleanup);
@@ -2402,7 +2267,7 @@
                 itemsList.push({ name: pName, price: pPrice, qty: pQty, total: lineTotal });
             });
 
-            const totalBill = Math.max(0, (subtotal - discount) + delivery);
+            const totalBill = (subtotal - discount) + delivery;
             const dueAmount = Math.max(0, totalBill - advance);
             const orderId = generateNextOrderId();
             const rawDate = document.getElementById('orderDate').value;
@@ -2467,11 +2332,6 @@
         async function deleteOrder(index) {
             if (confirm('Delete this order permanently from Cloud?')) {
                 orders.splice(index, 1);
-                if (activeDetailIndex === index) {
-                    closeOrderDetailPage();
-                } else if (activeDetailIndex > index) {
-                    activeDetailIndex -= 1;
-                }
                 updateDashboard();
                 await saveToCloud();
             }
