@@ -1100,14 +1100,19 @@
         }
 
         /* Custom Branded Splash Screen */
+    /* Custom Branded Splash Screen */
         #splashScreen {
             position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100vh;
             background: linear-gradient(135deg, #1b4332, #081c15);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            text-align: center;
+            padding: 20px;
             z-index: 999999;
             opacity: 1;
             visibility: visible;
@@ -1121,9 +1126,11 @@
         }
 
         #splashScreen img {
-            width: 96px;
-            height: 96px;
-            border-radius: 50%;
+            width: 96px !important;
+            height: 96px !important;
+            max-width: 96px !important;
+            max-height: 96px !important;
+            border-radius: 50% !important;
             border: 2.5px solid #c59b27;
             background: #fff;
             object-fit: contain;
@@ -1138,6 +1145,7 @@
             font-weight: 700;
             letter-spacing: 1.5px;
             margin-top: 16px;
+            max-width: 90vw;
             opacity: 0;
             animation: splashTextFade 0.65s ease 0.25s forwards;
         }
@@ -1146,6 +1154,7 @@
             color: #c59b27;
             font-size: 12px;
             margin-top: 5px;
+            max-width: 90vw;
             opacity: 0;
             animation: splashTextFade 0.65s ease 0.4s forwards;
         }
