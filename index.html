@@ -763,7 +763,7 @@
                 </div>
                 <div class="form-group" style="flex:1;">
                     <label>Order Status</label>
-                    <select id="editOrderStatus">
+                    <select id="editOrderStatus" onchange="refreshEditNetSalesPreview()">
                         <option value="In Review">In Review</option>
                         <option value="Pending">Pending</option>
                         <option value="Hold">Hold</option>
@@ -1112,6 +1112,7 @@
             <div class="report-summary-bar" id="filteredReportBar">
                 <span><strong>Filtered Orders:</strong> <span id="filtCount">0</span></span>
                 <span><strong>Filtered Sales:</strong> <span id="filtSales" style="color:var(--primary); font-weight:bold;">0 BDT</span></span>
+                <span><strong>Filtered Net Sales:</strong> <span id="filtNetSales" style="color:#10b981; font-weight:bold;">0 BDT</span></span>
                 <span><strong>Filtered COD Due:</strong> <span id="filtDue" style="color:#0284c7; font-weight:bold;">0 BDT</span></span>
             </div>
 
@@ -1123,7 +1124,7 @@
                             <th>Date</th>
                             <th>Customer & Delivery</th>
                             <th>Items</th>
-                            <th>Total / COD Due</th>
+                            <th>Total / COD / Net</th>
                             <th>Status (Live Sync)</th>
                             <th>Actions</th>
                         </tr>
@@ -1990,6 +1991,14 @@
             return Math.max(0, bill - fee - codCut);
         }
 
+        function getOrderNetSales(ord) {
+            if (!ord || ord.status === 'Returned') return 0;
+            const grossBill = Number(ord.totalBill ?? ord.total ?? 0) || 0;
+            const fee = getOrderCourierFee(ord);
+            const codPct = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
+            return computeOrderNetSales(grossBill, fee, codPct, ord.status);
+        }
+
         function refreshEditNetSalesPreview() {
             const rows = document.querySelectorAll('#editItemsContainer .edit-item-row');
             let subtotal = 0;
@@ -2455,11 +2464,12 @@
 
             let totalSales = 0, todaySales = 0, monthSales = 0, totalDue = 0;
             let inReviewCount = 0, pendingShippedCount = 0, deliveredCount = 0, returnedCount = 0;
-            let filtCount = 0, filtSales = 0, filtDue = 0;
+            let filtCount = 0, filtSales = 0, filtNetSales = 0, filtDue = 0;
 
             orders.forEach((ord, index) => {
                 const ordTotal = Number(ord.totalBill) || 0;
                 const ordDue = Number(ord.dueAmount) || 0;
+                const ordNet = getOrderNetSales(ord);
 
                 if (ord.status !== 'Returned') {
                     totalSales += ordTotal;
@@ -2489,7 +2499,10 @@
                 if (dateFilterType === 'custom' && customDateGB && ord.date !== customDateGB) return;
 
                 filtCount++;
-                if (ord.status !== 'Returned') filtSales += ordTotal;
+                if (ord.status !== 'Returned') {
+                    filtSales += ordTotal;
+                    filtNetSales += ordNet;
+                }
                 if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') filtDue += ordDue;
 
                 const modeBadge = (ord.deliveryMode === 'steadfast' || ord.consignmentId)
@@ -2508,7 +2521,7 @@
                         <td>${escapeHtml(ord.date)}</td>
                         <td><strong>${escapeHtml(ord.name)}</strong><br><small><a href="tel:${escapeHtml(ord.phone)}" class="quick-phone-link">${escapeHtml(ord.phone)}</a> | ${escapeHtml(ord.address)}</small>${noteBadge}</td>
                         <td>${escapeHtml(ord.itemsSummary)}</td>
-                        <td>Total: ${escapeHtml(ordTotal)} BDT<br><strong style="color:#1b4332;">COD: ${escapeHtml(ordDue)} BDT</strong></td>
+                        <td>Total: ${escapeHtml(ordTotal)} BDT<br><strong style="color:#1b4332;">COD: ${escapeHtml(ordDue)} BDT</strong><br><small style="color:#10b981; font-weight:700;">Net: ${escapeHtml(ordNet)} BDT</small></td>
                         <td>
                             <select class="status-select" onchange="changeStatus(${index}, this.value)">
                                 ${optionsHtml}
@@ -2535,6 +2548,7 @@
 
             document.getElementById('filtCount').innerText = filtCount;
             document.getElementById('filtSales').innerText = filtSales + ' BDT';
+            document.getElementById('filtNetSales').innerText = filtNetSales + ' BDT';
             document.getElementById('filtDue').innerText = filtDue + ' BDT';
 
             if (typeof window.updateOriginalSales === 'function') {
@@ -2678,10 +2692,7 @@
                 let netSales = 0;
                 ordersList.forEach(order => {
                     if (!order || order.status === "Returned") return;
-                    const grossBill = Number(order.totalBill ?? order.total ?? 0) || 0;
-                    const fee = getOrderCourierFee(order);
-                    const codPct = (order.codPercent !== undefined && order.codPercent !== null) ? Number(order.codPercent) : 1;
-                    netSales += computeOrderNetSales(grossBill, fee, codPct, order.status);
+                    netSales += getOrderNetSales(order);
                 });
                 const netEl = document.getElementById("netAfterDeliveryCodVal");
                 if (netEl) netEl.textContent = `${netSales} BDT`;
