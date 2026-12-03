@@ -2528,53 +2528,84 @@
     return [];
   }
 
+
+          (function initOriginalNetSalesBlock() {
+  const FALLBACK_COD_KEY = "tc_original_sales_cod_pct";
+
+  function readFallbackCodPercent() {
+    const input = document.getElementById("customCodPercentInput");
+    const saved = localStorage.getItem(FALLBACK_COD_KEY);
+    if (input && saved !== null && document.activeElement !== input) {
+      input.value = saved;
+    }
+    const raw = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 1);
+    return Number.isFinite(raw) && raw >= 0 ? raw : 1;
+  }
+
+  function findOrdersArray() {
+    if (Array.isArray(window.orders)) return window.orders;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && /order/i.test(key)) {
+        try {
+          const data = JSON.parse(localStorage.getItem(key));
+          if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object") {
+            return data;
+          }
+        } catch (_) {}
+      }
+    }
+    return [];
+  }
+
   function updateOriginalSales() {
-    const orders = findOrdersArray();
-    const codPercent = readCodPercent();
+    const ordersList = findOrdersArray();
+    const fallbackPct = readFallbackCodPercent();
 
     let exclDeliverySum = 0;
     let totalCodDeducted = 0;
-    let finalOriginalSalesSum = 0;
+    let finalNetSalesSum = 0;
 
-    if (orders.length > 0) {
-      orders.forEach((order) => {
-        if (!order) return;
+    if (ordersList.length > 0) {
+      ordersList.forEach((order) => {
+        if (!order || order.status === "Returned") return;
         const subtotal = Number(order.subtotal ?? order.itemsTotal ?? order.productTotal ?? 0) || 0;
         const delivery = Number(order.deliveryCharge ?? order.delivery ?? order.delivery_charge ?? 0) || 0;
         const discount = Number(order.discount ?? 0) || 0;
         const grossBill = Number(order.total ?? order.totalBill ?? order.grandTotal ?? (subtotal + delivery - discount)) || 0;
 
-        // ১. ডেলিভারি চার্জ বাদ
+        const orderPct = (order.codPercent !== undefined && order.codPercent !== null && Number.isFinite(Number(order.codPercent)))
+          ? Math.max(0, Number(order.codPercent))
+          : fallbackPct;
+
         const afterDelivery = Math.max(0, grossBill - delivery);
-        // ২. মোট কালেকশনের (grossBill) ওপর COD % হিসাব
-        const codAmount = Math.round((grossBill * codPercent) / 100);
-        // ৩. ডেলিভারি চার্জ ও COD চার্জ বাদ দিয়ে চূড়ান্ত নেট অ্যামাউন্ট
+        const codAmount = Math.round((grossBill * orderPct) / 100);
         const netForOrder = Math.max(0, grossBill - delivery - codAmount);
 
         exclDeliverySum += afterDelivery;
         totalCodDeducted += codAmount;
-        finalOriginalSalesSum += netForOrder;
+        finalNetSalesSum += netForOrder;
       });
     } else {
       const grossText = document.getElementById("totalRevenue")?.textContent || "0";
       const grossFallback = Number(grossText.replace(/[^0-9.]/g, "")) || 0;
       exclDeliverySum = grossFallback;
-      totalCodDeducted = Math.round((grossFallback * codPercent) / 100);
-      finalOriginalSalesSum = Math.max(0, grossFallback - totalCodDeducted);
+      totalCodDeducted = Math.round((grossFallback * fallbackPct) / 100);
+      finalNetSalesSum = Math.max(0, grossFallback - totalCodDeducted);
     }
 
     const finalEl = document.getElementById("netAfterDeliveryCodVal");
     const exclEl = document.getElementById("onlyExclDeliveryVal");
     const codEl = document.getElementById("deductedCodVal");
 
-    if (finalEl) finalEl.textContent = `${finalOriginalSalesSum} BDT`;
+    if (finalEl) finalEl.textContent = `${finalNetSalesSum} BDT`;
     if (exclEl) exclEl.textContent = `${exclDeliverySum} BDT`;
     if (codEl) codEl.textContent = `${totalCodDeducted} BDT`;
   }
 
   document.addEventListener("input", (event) => {
     if (event.target && event.target.id === "customCodPercentInput") {
-      localStorage.setItem(COD_RATE_KEY, event.target.value);
+      localStorage.setItem(FALLBACK_COD_KEY, event.target.value);
       updateOriginalSales();
     }
   });
