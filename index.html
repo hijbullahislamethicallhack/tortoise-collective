@@ -1579,11 +1579,17 @@
             return `#TC-${maxNum + 1}`;
         }
 
+       let splashShownAt = Date.now();
+        const MIN_SPLASH_MS = 1600;
+
         function hideSplashScreen() {
             const splash = document.getElementById('splashScreen');
-            if (splash && !splash.classList.contains('hide')) {
+            if (!splash || splash.classList.contains('hide')) return;
+            const elapsed = Date.now() - splashShownAt;
+            const remaining = Math.max(0, MIN_SPLASH_MS - elapsed);
+            setTimeout(() => {
                 splash.classList.add('hide');
-            }
+            }, remaining);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1592,12 +1598,12 @@
                 renderInvoicePreview(orders[0]);
                 updateDashboard();
             }
-            setTimeout(hideSplashScreen, 700);
+            hideSplashScreen();
             initSecuritySystem();
         });
 
         window.addEventListener('load', () => {
-            setTimeout(hideSplashScreen, 300);
+            hideSplashScreen();
         });
 
         function handleDeliveryModeChange(mode) {
