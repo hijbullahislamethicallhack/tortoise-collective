@@ -756,6 +756,10 @@
                     <input type="tel" id="editCustPhone">
                 </div>
             </div>
+            <div class="form-group">
+                <label>Order Date</label>
+                <input type="date" id="editOrderDate">
+            </div>
             <div class="row">
                 <div class="form-group" style="flex:2;">
                     <label>Delivery Address</label>
@@ -1579,7 +1583,7 @@
             return `#TC-${maxNum + 1}`;
         }
 
-       let splashShownAt = Date.now();
+        let splashShownAt = Date.now();
         const MIN_SPLASH_MS = 1600;
 
         function hideSplashScreen() {
@@ -2038,6 +2042,20 @@
             document.getElementById('editCustName').value = ord.name;
             document.getElementById('editCustPhone').value = ord.phone;
             document.getElementById('editCustAddress').value = ord.address;
+
+            const editDateInput = document.getElementById('editOrderDate');
+            if (editDateInput) {
+                const parts = String(ord.date || '').split('/');
+                if (parts.length === 3) {
+                    const dd = parts[0].padStart(2, '0');
+                    const mm = parts[1].padStart(2, '0');
+                    const yyyy = parts[2];
+                    editDateInput.value = `${yyyy}-${mm}-${dd}`;
+                } else {
+                    editDateInput.value = '';
+                }
+            }
+
             document.getElementById('editOrderStatus').value = ord.status;
             document.getElementById('editOrderNote').value = ord.note || '';
             document.getElementById('editDelivery').value = Number(ord.delivery) || 0;
@@ -2108,6 +2126,10 @@
 
             ord.name = document.getElementById('editCustName').value.trim();
             ord.phone = document.getElementById('editCustPhone').value.trim();
+            const rawEditDate = document.getElementById('editOrderDate')?.value;
+            if (rawEditDate) {
+                ord.date = new Date(rawEditDate + 'T00:00:00').toLocaleDateString('en-GB');
+            }
             ord.address = document.getElementById('editCustAddress').value.trim();
             ord.status = document.getElementById('editOrderStatus').value;
             ord.note = document.getElementById('editOrderNote').value.trim();
