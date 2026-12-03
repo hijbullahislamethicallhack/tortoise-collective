@@ -859,66 +859,8 @@
     Est. Net Payout: <strong id="estNetPayoutVal">0 BDT</strong>
   </div>
 </div>
-        // বিদ্যমান কোডের শেষে শুধু এই অ্যাড-অনটি যোগ করো (পুরনো কোনো ফাংশন বদলাতে হবে না)
-(function addCourierAndCodBreakdown() {
-  const STORAGE_KEY = "tc_cod_fee_rate_pct";
 
-  function getCodRate() {
-    const input = document.getElementById("codRateInput");
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (input && saved !== null && document.activeElement !== input) {
-      input.value = saved;
-    }
-    const val = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 0);
-    return Number.isFinite(val) && val >= 0 ? val : 0;
-  }
 
-  function recalcAll() {
-    if (!Array.isArray(window.orders)) return;
-
-    let grossTotal = 0;
-    let deliveryTotal = 0;
-
-    window.orders.forEach((order) => {
-      if (!order) return;
-      // Delivered/active অর্ডার ধরতে চাইলে status চেক করতে পারো; আপাতত সব অর্ডারের হিসাব দেখানো হচ্ছে
-      const subtotal = Number(order.subtotal ?? order.itemsTotal ?? 0) || 0;
-      const delivery = Number(order.deliveryCharge ?? order.delivery ?? 0) || 0;
-      const discount = Number(order.discount ?? 0) || 0;
-      const bill = Number(order.total ?? order.totalBill ?? (subtotal + delivery - discount)) || 0;
-
-      grossTotal += bill;
-      deliveryTotal += delivery;
-    });
-
-    const codRate = getCodRate();
-    const productValue = Math.max(0, grossTotal - deliveryTotal);
-    // COD চার্জ সাধারণত মোট সংগ্রহযোগ্য COD অ্যামাউন্টের ওপর শতাংশে হিসাব হয়
-    const codFee = Math.round((grossTotal * codRate) / 100);
-    const estNetPayout = Math.max(0, grossTotal - deliveryTotal - codFee);
-
-    const prodEl = document.getElementById("netProductSalesVal");
-    const delEl = document.getElementById("totalDeliveryVal");
-    const codEl = document.getElementById("totalCodFeeVal");
-    const netEl = document.getElementById("estNetPayoutVal");
-
-    if (prodEl) prodEl.textContent = `${productValue} BDT`;
-    if (delEl) delEl.textContent = `${deliveryTotal} BDT`;
-    if (codEl) codEl.textContent = `${codFee} BDT`;
-    if (netEl) netEl.textContent = `${estNetPayout} BDT`;
-  }
-
-  document.addEventListener("input", (e) => {
-    if (e.target && e.target.id === "codRateInput") {
-      localStorage.setItem(STORAGE_KEY, e.target.value);
-      recalcAll();
-    }
-  });
-
-  document.addEventListener("DOMContentLoaded", recalcAll);
-  window.addEventListener("load", recalcAll);
-  setInterval(recalcAll, 1500);
-})();
         <!-- Product Preset Suggestions -->
         <datalist id="productPresets">
             <option value="Kashmiri Bangles" data-price="350">
@@ -2554,7 +2496,66 @@
                 await saveToCloud();
             }
         }
+// বিদ্যমান কোডের শেষে শুধু এই অ্যাড-অনটি যোগ করো (পুরনো কোনো ফাংশন বদলাতে হবে না)
+(function addCourierAndCodBreakdown() {
+  const STORAGE_KEY = "tc_cod_fee_rate_pct";
 
+  function getCodRate() {
+    const input = document.getElementById("codRateInput");
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (input && saved !== null && document.activeElement !== input) {
+      input.value = saved;
+    }
+    const val = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 0);
+    return Number.isFinite(val) && val >= 0 ? val : 0;
+  }
+
+  function recalcAll() {
+    if (!Array.isArray(window.orders)) return;
+
+    let grossTotal = 0;
+    let deliveryTotal = 0;
+
+    window.orders.forEach((order) => {
+      if (!order) return;
+      // Delivered/active অর্ডার ধরতে চাইলে status চেক করতে পারো; আপাতত সব অর্ডারের হিসাব দেখানো হচ্ছে
+      const subtotal = Number(order.subtotal ?? order.itemsTotal ?? 0) || 0;
+      const delivery = Number(order.deliveryCharge ?? order.delivery ?? 0) || 0;
+      const discount = Number(order.discount ?? 0) || 0;
+      const bill = Number(order.total ?? order.totalBill ?? (subtotal + delivery - discount)) || 0;
+
+      grossTotal += bill;
+      deliveryTotal += delivery;
+    });
+
+    const codRate = getCodRate();
+    const productValue = Math.max(0, grossTotal - deliveryTotal);
+    // COD চার্জ সাধারণত মোট সংগ্রহযোগ্য COD অ্যামাউন্টের ওপর শতাংশে হিসাব হয়
+    const codFee = Math.round((grossTotal * codRate) / 100);
+    const estNetPayout = Math.max(0, grossTotal - deliveryTotal - codFee);
+
+    const prodEl = document.getElementById("netProductSalesVal");
+    const delEl = document.getElementById("totalDeliveryVal");
+    const codEl = document.getElementById("totalCodFeeVal");
+    const netEl = document.getElementById("estNetPayoutVal");
+
+    if (prodEl) prodEl.textContent = `${productValue} BDT`;
+    if (delEl) delEl.textContent = `${deliveryTotal} BDT`;
+    if (codEl) codEl.textContent = `${codFee} BDT`;
+    if (netEl) netEl.textContent = `${estNetPayout} BDT`;
+  }
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "codRateInput") {
+      localStorage.setItem(STORAGE_KEY, e.target.value);
+      recalcAll();
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", recalcAll);
+  window.addEventListener("load", recalcAll);
+  setInterval(recalcAll, 1500);
+})();
     </script>
 </body>
 </html>
