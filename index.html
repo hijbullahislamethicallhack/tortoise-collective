@@ -850,7 +850,7 @@
             <div class="stat-card purple"><h3>This Month Sales</h3><p id="monthSales">0 BDT</p></div>
             <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
            
-           <div class="stat-card green" id="originalSalesBlock">
+            <div class="stat-card green" id="originalSalesBlock">
                 <h3>Net Sales</h3>
                 <p id="netAfterDeliveryCodVal">0 BDT</p>
             </div>
@@ -1151,6 +1151,7 @@
         let isInitialSyncDone = false;
 
         let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
+        window.orders = orders;
         let sfConfig = JSON.parse(localStorage.getItem('tc_sf_config')) || { apiKey: '', secretKey: '', proxyUrl: '' };
         let securityData = JSON.parse(localStorage.getItem('tc_security')) || { pin: '', recoveryKey: '' };
         if (securityData && securityData.pin !== undefined && securityData.pin !== null) {
@@ -1684,6 +1685,7 @@
 
                 if (data) {
                     orders = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+                    window.orders = orders;
                     localStorage.setItem('tc_orders', JSON.stringify(orders));
                 } else if (orders.length > 0) {
                     await saveToCloud();
@@ -1703,6 +1705,7 @@
         }
 
         async function saveToCloud() {
+            window.orders = orders;
             localStorage.setItem('tc_orders', JSON.stringify(orders));
             if (!isCloudConfigured) return;
             const badge = document.getElementById('syncStatus');
@@ -1930,10 +1933,10 @@
             document.getElementById('editCustAddress').value = ord.address;
             document.getElementById('editOrderStatus').value = ord.status;
             document.getElementById('editOrderNote').value = ord.note || '';
-            document.getElementById('editDelivery').value = ord.delivery || 0;
-            document.getElementById('editDiscount').value = ord.discount || 0;
-            document.getElementById('editAdvance').value = ord.advance || 0;
-            document.getElementById('editCodPercent').value = (ord.codPercent !== undefined && ord.codPercent !== null) ? ord.codPercent : 1;
+            document.getElementById('editDelivery').value = Number(ord.delivery) || 0;
+            document.getElementById('editDiscount').value = Number(ord.discount) || 0;
+            document.getElementById('editAdvance').value = Number(ord.advance) || 0;
+            document.getElementById('editCodPercent').value = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
 
             const container = document.getElementById('editItemsContainer');
             container.innerHTML = '';
@@ -2356,13 +2359,16 @@
             let filtCount = 0, filtSales = 0, filtDue = 0;
 
             orders.forEach((ord, index) => {
+                const ordTotal = Number(ord.totalBill) || 0;
+                const ordDue = Number(ord.dueAmount) || 0;
+
                 if (ord.status !== 'Returned') {
-                    totalSales += ord.totalBill;
-                    if (ord.date === todayStr) todaySales += ord.totalBill;
-                    if (ord.date && ord.date.endsWith(currentMonthYear)) monthSales += ord.totalBill;
+                    totalSales += ordTotal;
+                    if (ord.date === todayStr) todaySales += ordTotal;
+                    if (ord.date && ord.date.endsWith(currentMonthYear)) monthSales += ordTotal;
                 }
                 if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') {
-                    totalDue += ord.dueAmount;
+                    totalDue += ordDue;
                 }
                 
                 if (ord.status === 'In Review') inReviewCount++;
@@ -2384,8 +2390,8 @@
                 if (dateFilterType === 'custom' && customDateGB && ord.date !== customDateGB) return;
 
                 filtCount++;
-                if (ord.status !== 'Returned') filtSales += ord.totalBill;
-                if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') filtDue += ord.dueAmount;
+                if (ord.status !== 'Returned') filtSales += ordTotal;
+                if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') filtDue += ordDue;
 
                 const modeBadge = (ord.deliveryMode === 'steadfast' || ord.consignmentId)
                     ? `<span class="badge-courier">Steadfast ${ord.consignmentId ? '#' + escapeHtml(ord.consignmentId) : ''}</span>`
@@ -2403,7 +2409,7 @@
                         <td>${escapeHtml(ord.date)}</td>
                         <td><strong>${escapeHtml(ord.name)}</strong><br><small><a href="tel:${escapeHtml(ord.phone)}" class="quick-phone-link">${escapeHtml(ord.phone)}</a> | ${escapeHtml(ord.address)}</small>${noteBadge}</td>
                         <td>${escapeHtml(ord.itemsSummary)}</td>
-                        <td>Total: ${escapeHtml(ord.totalBill)} BDT<br><strong style="color:#1b4332;">COD: ${escapeHtml(ord.dueAmount)} BDT</strong></td>
+                        <td>Total: ${escapeHtml(ordTotal)} BDT<br><strong style="color:#1b4332;">COD: ${escapeHtml(ordDue)} BDT</strong></td>
                         <td>
                             <select class="status-select" onchange="changeStatus(${index}, this.value)">
                                 ${optionsHtml}
@@ -2456,7 +2462,7 @@
             const note = document.getElementById('orderNote').value.trim();
             const discount = parseFloat(document.getElementById('discount').value) || 0;
             const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
-            const delivery = parseFloat(document.getElementById('deliveryZone').value);
+            const delivery = parseFloat(document.getElementById('deliveryZone').value) || 0;
             const rawCodPct = parseFloat(document.getElementById('codPercent').value);
             const orderCodPercent = Number.isFinite(rawCodPct) && rawCodPct >= 0 ? rawCodPct : 1;
 
@@ -2465,8 +2471,8 @@
 
             itemRows.forEach(row => {
                 const pName = row.querySelector('.prod-name').value.trim();
-                const pPrice = parseFloat(row.querySelector('.prod-price').value);
-                const pQty = parseInt(row.querySelector('.prod-qty').value, 10);
+                const pPrice = parseFloat(row.querySelector('.prod-price').value) || 0;
+                const pQty = parseInt(row.querySelector('.prod-qty').value, 10) || 1;
                 const lineTotal = pPrice * pQty;
 
                 subtotal += lineTotal;
@@ -2503,6 +2509,7 @@
             }
 
             orders.unshift(newOrder);
+            window.orders = orders;
             renderInvoicePreview(newOrder);
             updateDashboard();
             await saveToCloud();
@@ -2541,6 +2548,7 @@
         async function deleteOrder(index) {
             if (confirm('Delete this order permanently from Cloud?')) {
                 orders.splice(index, 1);
+                window.orders = orders;
                 if (activeDetailIndex === index) {
                     closeOrderDetailPage();
                 } else if (activeDetailIndex > index) {
@@ -2551,7 +2559,7 @@
             }
         }
 
-       (function initOriginalNetSalesBlock() {
+        (function initOriginalNetSalesBlock() {
             function findOrdersArray() {
                 if (Array.isArray(window.orders)) return window.orders;
                 if (typeof orders !== "undefined" && Array.isArray(orders)) return orders;
@@ -2600,8 +2608,6 @@
             document.addEventListener("DOMContentLoaded", updateOriginalSales);
             window.addEventListener("load", updateOriginalSales);
         })();
-
-        
     </script>
 </body>
 </html>
