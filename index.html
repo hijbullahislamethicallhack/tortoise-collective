@@ -244,6 +244,36 @@
             .item-row > div:first-child { grid-column: 1 / -1; }
         }
         
+        /* Internal Dashboard Accounting Box inside Edit Modal */
+        .internal-acct-box {
+            background: #f0fdf4;
+            border: 1.5px dashed #10b981;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+        }
+        .internal-acct-box h4 {
+            margin: 0 0 4px;
+            font-size: 13px;
+            color: var(--primary);
+        }
+        .internal-acct-box p {
+            margin: 0 0 10px;
+            font-size: 11.5px;
+            color: #475569;
+        }
+        .net-preview-pill {
+            display: inline-block;
+            background: #1b4332;
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
         button { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease; }
         button:hover { background: var(--primary-light); }
         button:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -699,42 +729,6 @@
                 </div>
             </div>
 
-            <div class="card no-print" id="accountingCard">
-                <h2>Internal Courier Accounting</h2>
-                <p style="font-size:12px;color:#64748b;">These values are internal only. They never change the customer invoice or Steadfast booking COD amount.</p>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Actual Courier Fee (BDT)</label>
-                        <input type="number" id="acctCourierFee" min="0" step="1">
-                    </div>
-                    <div class="form-group">
-                        <label>COD Fee (BDT) — auto-calculated, editable</label>
-                        <input type="number" id="acctCodFee" min="0" step="1">
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Expected Courier Payout</label>
-                        <p id="acctExpectedPayout" style="font-weight:700;">0 BDT</p>
-                    </div>
-                    <div class="form-group">
-                        <label>Actual Courier Payout Received (BDT)</label>
-                        <input type="number" id="acctActualPayout" min="0" step="1" placeholder="Enter actual payout">
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Settlement Status</label>
-                        <select id="acctSettlementStatus">
-                            <option value="Pending">Pending</option>
-                            <option value="Received">Received</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="display:flex;align-items:end;">
-                        <button type="button" class="btn-gold" onclick="saveOrderAccounting()">Save Accounting</button>
-                    </div>
-                </div>
-            </div>
             <div class="card">
                 <h2>Official Customer Invoice</h2>
                 <div id="detailInvoiceContainer"></div>
@@ -750,7 +744,7 @@
     <div id="editOrderModal" class="modal-overlay">
         <div class="modal-card">
             <h3 id="editModalTitle">Edit Order / Partial Return</h3>
-            <p style="font-size:12px; color:#64748b; margin-top:0;">Modify customer info, adjust item quantities for partial returns, or update payments. Totals will recalculate automatically.</p>
+            <p style="font-size:12px; color:#64748b; margin-top:0;">Modify customer info, adjust item quantities for partial returns, or update internal courier deductions for Dashboard Net Sales.</p>
             <input type="hidden" id="editOrderIndex">
             <div class="row">
                 <div class="form-group">
@@ -791,23 +785,34 @@
 
             <div class="row">
                 <div class="form-group">
-                    <label>Delivery Charge (BDT)</label>
-                    <input type="number" id="editDelivery" min="0">
+                    <label>Customer Delivery Charge (BDT)</label>
+                    <input type="number" id="editDelivery" min="0" oninput="refreshEditNetSalesPreview()">
                 </div>
                 <div class="form-group">
                     <label>Discount (BDT)</label>
-                    <input type="number" id="editDiscount" min="0">
+                    <input type="number" id="editDiscount" min="0" oninput="refreshEditNetSalesPreview()">
                 </div>
                 <div class="form-group">
                     <label>Advance Paid (BDT)</label>
-                    <input type="number" id="editAdvance" min="0">
+                    <input type="number" id="editAdvance" min="0" oninput="refreshEditNetSalesPreview()">
                 </div>
             </div>
-            <div class="row">
-                <div class="form-group">
-                    <label>COD Charge (%)</label>
-                    <input type="number" id="editCodPercent" step="0.1" min="0" value="1">
+
+            <!-- Separate Internal Dashboard Box -->
+            <div class="internal-acct-box">
+                <h4>Internal Courier Deduction (Dashboard Net Sales Only)</h4>
+                <p>Adjust actual courier delivery cut & COD % if courier charged more or less. Does not change customer invoice or COD due.</p>
+                <div class="row">
+                    <div class="form-group" style="margin-bottom:6px;">
+                        <label>Courier Delivery Cut (BDT)</label>
+                        <input type="number" id="editCourierFee" min="0" step="1" oninput="refreshEditNetSalesPreview()">
+                    </div>
+                    <div class="form-group" style="margin-bottom:6px;">
+                        <label>COD Charge (%)</label>
+                        <input type="number" id="editCodPercent" step="0.1" min="0" value="1" oninput="refreshEditNetSalesPreview()">
+                    </div>
                 </div>
+                <div id="editNetPreviewLine" class="net-preview-pill">Order Net Sales: 0 BDT</div>
             </div>
 
             <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
@@ -885,20 +890,10 @@
             <div class="stat-card green"><h3>Today's Sales</h3><p id="todaySales">0 BDT</p></div>
             <div class="stat-card purple"><h3>This Month Sales</h3><p id="monthSales">0 BDT</p></div>
             <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
-           
             <div class="stat-card green" id="originalSalesBlock">
                 <h3>Net Sales</h3>
                 <p id="netAfterDeliveryCodVal">0 BDT</p>
             </div>
-            <div class="stat-card">
-                <h3>Courier Expense</h3>
-                <p id="courierExpenseVal">0 BDT</p>
-            </div>
-            <div class="stat-card">
-                <h3>Actual Received</h3>
-                <p id="actualReceivedVal">0 BDT</p>
-            </div>
-   
             <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
             <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
             <div class="stat-card gold"><h3>In Review</h3><p id="inReviewCount">0</p></div>
@@ -1976,6 +1971,50 @@
             }
         }
 
+        function getOrderCourierFee(ord) {
+            if (!ord) return 0;
+            const isCourier = ord.deliveryMode === 'steadfast' || !!ord.consignmentId;
+            if (!isCourier && ord.courierActualFee === undefined && ord.courierFeeEstimate === undefined) {
+                return 0;
+            }
+            const rawFee = ord.courierActualFee !== undefined ? ord.courierActualFee : (ord.courierFeeEstimate !== undefined ? ord.courierFeeEstimate : 0);
+            return Math.max(0, Number(rawFee) || 0);
+        }
+
+        function computeOrderNetSales(totalBill, courierFee, codPercent, status) {
+            if (status === 'Returned') return 0;
+            const bill = Math.max(0, Number(totalBill) || 0);
+            const fee = Math.max(0, Number(courierFee) || 0);
+            const pct = Math.max(0, Number(codPercent) || 0);
+            const codCut = Math.round((bill * pct) / 100);
+            return Math.max(0, bill - fee - codCut);
+        }
+
+        function refreshEditNetSalesPreview() {
+            const rows = document.querySelectorAll('#editItemsContainer .edit-item-row');
+            let subtotal = 0;
+            rows.forEach(r => {
+                const pPrice = parseFloat(r.querySelector('.edit-prod-price').value) || 0;
+                const pQty = parseInt(r.querySelector('.edit-prod-qty').value, 10) || 1;
+                subtotal += pPrice * pQty;
+            });
+            const delivery = parseFloat(document.getElementById('editDelivery').value) || 0;
+            const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
+            const courierFee = Math.max(0, parseFloat(document.getElementById('editCourierFee').value) || 0);
+            const rawCodPct = parseFloat(document.getElementById('editCodPercent').value);
+            const codPct = Number.isFinite(rawCodPct) && rawCodPct >= 0 ? rawCodPct : 0;
+            const status = document.getElementById('editOrderStatus').value;
+
+            const totalBill = Math.max(0, (subtotal - discount) + delivery);
+            const codCut = status === 'Returned' ? 0 : Math.round((totalBill * codPct) / 100);
+            const orderNet = computeOrderNetSales(totalBill, courierFee, codPct, status);
+
+            const pill = document.getElementById('editNetPreviewLine');
+            if (pill) {
+                pill.textContent = `Order Net Sales: ${orderNet} BDT (Bill ${totalBill} - Courier ${courierFee} - COD ${codCut})`;
+            }
+        }
+
         function openEditOrderModal(index) {
             const ord = orders[index];
             if (!ord) return;
@@ -1989,6 +2028,7 @@
             document.getElementById('editDelivery').value = Number(ord.delivery) || 0;
             document.getElementById('editDiscount').value = Number(ord.discount) || 0;
             document.getElementById('editAdvance').value = Number(ord.advance) || 0;
+            document.getElementById('editCourierFee').value = getOrderCourierFee(ord);
             document.getElementById('editCodPercent').value = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
 
             const container = document.getElementById('editItemsContainer');
@@ -2002,6 +2042,7 @@
                 addEditItemRow(ord.itemsSummary, ord.totalBill, 1);
             }
 
+            refreshEditNetSalesPreview();
             document.getElementById('editOrderModal').style.display = 'flex';
         }
 
@@ -2011,9 +2052,9 @@
             row.className = 'edit-item-row';
             row.innerHTML = `
                 <input type="text" list="productPresets" class="edit-prod-name" value="${escapeHtml(name)}" placeholder="Item Name" required>
-                <input type="number" class="edit-prod-price" value="${escapeHtml(price)}" placeholder="Price" min="0" required>
-                <input type="number" class="edit-prod-qty" value="${escapeHtml(qty)}" placeholder="Qty" min="1" required>
-                <button type="button" class="btn-remove btn-sm" onclick="this.parentElement.remove()" title="Remove Returned Item">X</button>
+                <input type="number" class="edit-prod-price" value="${escapeHtml(price)}" placeholder="Price" min="0" oninput="refreshEditNetSalesPreview()" required>
+                <input type="number" class="edit-prod-qty" value="${escapeHtml(qty)}" placeholder="Qty" min="1" oninput="refreshEditNetSalesPreview()" required>
+                <button type="button" class="btn-remove btn-sm" onclick="this.parentElement.remove(); refreshEditNetSalesPreview();" title="Remove Returned Item">X</button>
             `;
             container.appendChild(row);
         }
@@ -2044,7 +2085,9 @@
             const delivery = parseFloat(document.getElementById('editDelivery').value) || 0;
             const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
             const advance = parseFloat(document.getElementById('editAdvance').value) || 0;
+            const editedCourierFee = Math.max(0, parseFloat(document.getElementById('editCourierFee').value) || 0);
             const editedCodPct = parseFloat(document.getElementById('editCodPercent').value);
+            const cleanCodPct = (Number.isFinite(editedCodPct) && editedCodPct >= 0) ? editedCodPct : 1;
             const totalBill = Math.max(0, (subtotal - discount) + delivery);
             const dueAmount = Math.max(0, totalBill - advance);
 
@@ -2059,7 +2102,10 @@
             ord.delivery = delivery;
             ord.discount = discount;
             ord.advance = advance;
-            ord.codPercent = (Number.isFinite(editedCodPct) && editedCodPct >= 0) ? editedCodPct : 1;
+            ord.courierActualFee = editedCourierFee;
+            ord.courierFeeEstimate = editedCourierFee;
+            ord.codPercent = cleanCodPct;
+            ord.courierCodFee = Math.round((totalBill * cleanCodPct) / 100);
             ord.totalBill = totalBill;
             ord.dueAmount = dueAmount;
 
@@ -2255,23 +2301,6 @@
             }
 
             const isCourier = ord.deliveryMode === 'steadfast' || ord.consignmentId;
-            const acctFee = Number(ord.courierActualFee ?? ord.courierFeeEstimate ?? 0) || 0;
-            const acctCod = Number(ord.courierCodFee ?? Math.round(((Number(ord.dueAmount) || 0) * ordCodPct) / 100)) || 0;
-            const expectedPayout = Math.max(0, (Number(ord.dueAmount) || 0) - acctFee - acctCod);
-            document.getElementById('acctCourierFee').value = acctFee;
-            document.getElementById('acctCodFee').value = acctCod;
-            document.getElementById('acctActualPayout').value = Number(ord.courierActualPayout) || '';
-            document.getElementById('acctSettlementStatus').value = ord.courierSettlementStatus || 'Pending';
-            document.getElementById('acctExpectedPayout').textContent = expectedPayout + ' BDT';
-            ['acctCourierFee','acctCodFee'].forEach(id => {
-                const el = document.getElementById(id);
-                el.oninput = () => {
-                    const due = Number(ord.dueAmount) || 0;
-                    const fee = Math.max(0, Number(document.getElementById('acctCourierFee').value) || 0);
-                    const cod = Math.max(0, Number(document.getElementById('acctCodFee').value) || 0);
-                    document.getElementById('acctExpectedPayout').textContent = Math.max(0, due - fee - cod) + ' BDT';
-                };
-            });
             document.getElementById('detDeliveryType').innerHTML = isCourier 
                 ? `<span class="badge-courier">Steadfast Courier</span>` 
                 : `<span class="badge-local">Local / Direct Handover</span>`;
@@ -2295,27 +2324,6 @@
 
             document.getElementById('orderDetailPage').style.display = 'block';
             document.body.style.overflow = 'hidden';
-        }
-
-        async function saveOrderAccounting() {
-            if (activeDetailIndex < 0 || !orders[activeDetailIndex]) return;
-            const ord = orders[activeDetailIndex];
-            const fee = Math.max(0, Number(document.getElementById('acctCourierFee').value) || 0);
-            const codFee = Math.max(0, Number(document.getElementById('acctCodFee').value) || 0);
-            const actualPayoutRaw = document.getElementById('acctActualPayout').value;
-            const actualPayout = actualPayoutRaw === '' ? 0 : Math.max(0, Number(actualPayoutRaw) || 0);
-            const settlement = document.getElementById('acctSettlementStatus').value;
-            ord.courierActualFee = fee;
-            ord.courierCodFee = codFee;
-            ord.courierCodFeeManual = true;
-            ord.courierExpectedPayout = Math.max(0, (Number(ord.dueAmount) || 0) - fee - codFee);
-            ord.courierActualPayout = actualPayout;
-            ord.courierSettlementStatus = settlement;
-            ord.courierSettlementDate = settlement === 'Received' ? (ord.courierSettlementDate || new Date().toISOString()) : '';
-            openOrderDetailPage(activeDetailIndex);
-            updateDashboard();
-            await saveToCloud();
-            alert('Accounting details saved.');
         }
 
         async function updateCodPercentFromDetail(newPctVal) {
@@ -2560,6 +2568,7 @@
             const delivery = parseFloat(document.getElementById('deliveryZone').value) || 0;
             const rawCodPct = parseFloat(document.getElementById('codPercent').value);
             const orderCodPercent = Number.isFinite(rawCodPct) && rawCodPct >= 0 ? rawCodPct : 1;
+            const estCourierFee = deliveryMode === 'steadfast' ? Math.max(0, Number(document.getElementById('courierFeeDefault').value) || 0) : 0;
 
             const itemRows = document.querySelectorAll('.item-row');
             let subtotal = 0, summaryList = [], itemsList = [];
@@ -2586,13 +2595,9 @@
                 id: orderId, date: today, name, phone, address, note,
                 deliveryMode, itemsSummary, itemsList, subtotal, discount, delivery,
                 codPercent: orderCodPercent,
-                courierFeeEstimate: deliveryMode === 'steadfast' ? Math.max(0, Number(document.getElementById('courierFeeDefault').value) || 0) : 0,
-                courierActualFee: deliveryMode === 'steadfast' ? Math.max(0, Number(document.getElementById('courierFeeDefault').value) || 0) : 0,
-                courierCodFee: Math.round((dueAmount * orderCodPercent) / 100),
-                courierCodFeeManual: false,
-                courierExpectedPayout: deliveryMode === 'steadfast' ? Math.max(0, dueAmount - (Math.max(0, Number(document.getElementById('courierFeeDefault').value) || 0)) - Math.round((dueAmount * orderCodPercent) / 100)) : dueAmount,
-                courierActualPayout: 0,
-                courierSettlementStatus: 'Pending',
+                courierFeeEstimate: estCourierFee,
+                courierActualFee: estCourierFee,
+                courierCodFee: Math.round((totalBill * orderCodPercent) / 100),
                 totalBill, advance, dueAmount, status: 'Pending',
                 consignmentId: '', trackingCode: '', courierStatus: ''
             };
@@ -2670,27 +2675,16 @@
             }
             function updateOriginalSales() {
                 const ordersList = findOrdersArray();
-                let netSales = 0, courierExpense = 0, actualReceived = 0;
+                let netSales = 0;
                 ordersList.forEach(order => {
                     if (!order || order.status === "Returned") return;
                     const grossBill = Number(order.totalBill ?? order.total ?? 0) || 0;
-                    const deliveryMode = order.deliveryMode || (order.consignmentId ? "steadfast" : "local");
-                    const isCourier = deliveryMode === "steadfast" || !!order.consignmentId;
-                    const fee = isCourier ? Math.max(0, Number(order.courierActualFee ?? order.courierFeeEstimate ?? 0) || 0) : 0;
-                    const codFee = isCourier ? Math.max(0, Number(order.courierCodFee ?? Math.round(((Number(order.dueAmount) || 0) * (Number(order.codPercent) || 0)) / 100)) || 0) : 0;
-                    courierExpense += fee + codFee;
-                    netSales += Math.max(0, grossBill - fee - codFee);
-                    actualReceived += Math.max(0, Number(order.advance) || 0);
-                    if (order.courierSettlementStatus === "Received") {
-                        actualReceived += Math.max(0, Number(order.courierActualPayout) || 0);
-                    }
+                    const fee = getOrderCourierFee(order);
+                    const codPct = (order.codPercent !== undefined && order.codPercent !== null) ? Number(order.codPercent) : 1;
+                    netSales += computeOrderNetSales(grossBill, fee, codPct, order.status);
                 });
                 const netEl = document.getElementById("netAfterDeliveryCodVal");
-                const expenseEl = document.getElementById("courierExpenseVal");
-                const receivedEl = document.getElementById("actualReceivedVal");
                 if (netEl) netEl.textContent = `${netSales} BDT`;
-                if (expenseEl) expenseEl.textContent = `${courierExpense} BDT`;
-                if (receivedEl) receivedEl.textContent = `${actualReceived} BDT`;
             }
             window.updateOriginalSales = updateOriginalSales;
             document.addEventListener("DOMContentLoaded", updateOriginalSales);
