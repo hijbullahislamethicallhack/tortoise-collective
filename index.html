@@ -269,7 +269,7 @@
         .badge-local { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
         .badge-partial { display: inline-block; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
 
-        /* Invoice Preview (Redesigned Clean Executive Invoice) */
+        /* Invoice Preview */
         .invoice-box {
             border: 2px solid var(--primary);
             padding: 20px;
@@ -334,7 +334,7 @@
         .action-btns { white-space: nowrap; }
         .quick-phone-link { color: #0284c7; font-weight: 600; text-decoration: none; }
 
-        /* Desktop-Only Premium Hover Polish (Safe on Touch Screens) */
+        /* Desktop-Only Premium Hover Polish */
         @media (hover: hover) and (pointer: fine) {
             .glass-lock-card:hover {
                 border-color: rgba(197, 155, 39, 0.72);
@@ -418,7 +418,7 @@
         .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
         .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
-        /* Redesigned Full-Page Standard A4 PDF & Print Fit (PC, Android & iPhone) */
+        /* Print Styles */
         @page {
             size: A4 portrait;
             margin: 8mm;
@@ -586,7 +586,7 @@
                 </div>
                 <div class="lock-msg" id="lockMsg"></div>
 
-                <!-- Single Unified Biometric Button (No Duplicate Keypad Bio Button) -->
+                <!-- Single Unified Biometric Button -->
                 <button type="button" class="btn-biometric-banner" id="biometricUnlockBtn" onclick="triggerBiometricUnlock()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -679,6 +679,11 @@
                             <option value="Returned">Returned</option>
                         </select>
                     </div>
+                    <div style="margin-top:8px;">
+                        <label style="display:inline-block; margin-right:6px;">COD Charge (%):</label>
+                        <input type="number" id="detCodPercentInput" step="0.1" min="0" value="1" style="width:75px; display:inline-block; padding:4px 8px; font-size:12px;" onchange="updateCodPercentFromDetail(this.value)">
+                        <span id="detCodAmountText" style="margin-left:8px; font-size:12px; color:#1b4332; font-weight:600;"></span>
+                    </div>
                 </div>
 
                 <div class="detail-info-card gold-top">
@@ -762,6 +767,12 @@
                     <input type="number" id="editAdvance" min="0">
                 </div>
             </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>COD Charge (%)</label>
+                    <input type="number" id="editCodPercent" step="0.1" min="0" value="1">
+                </div>
+            </div>
 
             <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
                 <button type="button" style="background:#64748b;" onclick="closeEditOrderModal()">Cancel</button>
@@ -840,18 +851,18 @@
             <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
            
             <div class="stat-card green" id="originalSalesBlock">
-  <h3>Net Sales (Excl. Delivery &amp; COD)</h3>
-  <p id="netAfterDeliveryCodVal">0 BDT</p>
-  <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 12px; line-height: 1.5; color: #374151;">
-    <div>
-      Excl. Delivery: <strong id="onlyExclDeliveryVal">0 BDT</strong>
-    </div>
-    <div>
-      COD (<input id="customCodPercentInput" type="number" step="0.1" min="0" value="1" style="width: 50px; padding: 1px 4px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px;">%):
-      <strong id="deductedCodVal">0 BDT</strong>
-    </div>
-  </div>
-</div>
+                <h3>Net Sales (Excl. Delivery &amp; COD)</h3>
+                <p id="netAfterDeliveryCodVal">0 BDT</p>
+                <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 12px; line-height: 1.5; color: #374151;">
+                    <div>
+                        Excl. Delivery: <strong id="onlyExclDeliveryVal">0 BDT</strong>
+                    </div>
+                    <div>
+                        COD (<input id="customCodPercentInput" type="number" step="0.1" min="0" value="1" style="width: 50px; padding: 1px 4px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px;">%):
+                        <strong id="deductedCodVal">0 BDT</strong>
+                    </div>
+                </div>
+            </div>
    
             <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
             <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
@@ -860,7 +871,6 @@
             <div class="stat-card green"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
             <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
         </div>
-
 
         <!-- Product Preset Suggestions -->
         <datalist id="productPresets">
@@ -954,6 +964,17 @@
                         <div class="form-group">
                             <label>Advance Paid (bKash/Nagad)</label>
                             <input type="number" id="advancePaid" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>COD Charge (%)</label>
+                            <input type="number" id="codPercent" value="1" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label style="opacity:0; user-select:none;">Info</label>
+                            <div style="font-size:12px; color:#64748b; padding-top:8px;">Saved per order so future COD rate changes won't alter old orders.</div>
                         </div>
                     </div>
 
@@ -1391,7 +1412,7 @@
             unlockSuccess();
         }
 
-        // WebAuthn Biometric Registration (Face ID / Touch ID / Android Fingerprint)
+        // WebAuthn Biometric Registration
         async function registerBiometricDevice() {
             if (!window.PublicKeyCredential) {
                 return alert("Biometric sensor is not supported on this browser.");
@@ -1517,13 +1538,25 @@
             return `#TC-${maxNum + 1}`;
         }
 
+        function hideSplashScreen() {
+            const splash = document.getElementById('splashScreen');
+            if (splash && !splash.classList.contains('hide')) {
+                splash.classList.add('hide');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             setDefaultDate();
-            setTimeout(() => {
-                const splash = document.getElementById('splashScreen');
-                if (splash) splash.classList.add('hide');
-            }, 950);
+            if (orders.length > 0) {
+                renderInvoicePreview(orders[0]);
+                updateDashboard();
+            }
+            setTimeout(hideSplashScreen, 700);
             initSecuritySystem();
+        });
+
+        window.addEventListener('load', () => {
+            setTimeout(hideSplashScreen, 300);
         });
 
         function handleDeliveryModeChange(mode) {
@@ -1554,7 +1587,6 @@
             updateDashboard();
         }
 
-        // Exact Steadfast Status Mapping
         function mapSteadfastStatus(sfRawStatus) {
             if (!sfRawStatus) return 'In Review';
             const s = sfRawStatus.toLowerCase().trim();
@@ -1910,6 +1942,7 @@
             document.getElementById('editDelivery').value = ord.delivery || 0;
             document.getElementById('editDiscount').value = ord.discount || 0;
             document.getElementById('editAdvance').value = ord.advance || 0;
+            document.getElementById('editCodPercent').value = (ord.codPercent !== undefined && ord.codPercent !== null) ? ord.codPercent : 1;
 
             const container = document.getElementById('editItemsContainer');
             container.innerHTML = '';
@@ -1964,6 +1997,7 @@
             const delivery = parseFloat(document.getElementById('editDelivery').value) || 0;
             const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
             const advance = parseFloat(document.getElementById('editAdvance').value) || 0;
+            const editedCodPct = parseFloat(document.getElementById('editCodPercent').value);
             const totalBill = Math.max(0, (subtotal - discount) + delivery);
             const dueAmount = Math.max(0, totalBill - advance);
 
@@ -1978,6 +2012,7 @@
             ord.delivery = delivery;
             ord.discount = discount;
             ord.advance = advance;
+            ord.codPercent = (Number.isFinite(editedCodPct) && editedCodPct >= 0) ? editedCodPct : 1;
             ord.totalBill = totalBill;
             ord.dueAmount = dueAmount;
 
@@ -2163,6 +2198,15 @@
             }
             statusSel.value = ord.status;
 
+            const ordCodPct = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
+            const detCodInput = document.getElementById('detCodPercentInput');
+            const detCodAmtEl = document.getElementById('detCodAmountText');
+            if (detCodInput) detCodInput.value = ordCodPct;
+            if (detCodAmtEl) {
+                const codTk = ord.status === 'Returned' ? 0 : Math.round(((Number(ord.totalBill) || 0) * ordCodPct) / 100);
+                detCodAmtEl.textContent = `(COD: ${codTk} BDT)`;
+            }
+
             const isCourier = ord.deliveryMode === 'steadfast' || ord.consignmentId;
             document.getElementById('detDeliveryType').innerHTML = isCourier 
                 ? `<span class="badge-courier">Steadfast Courier</span>` 
@@ -2187,6 +2231,16 @@
 
             document.getElementById('orderDetailPage').style.display = 'block';
             document.body.style.overflow = 'hidden';
+        }
+
+        async function updateCodPercentFromDetail(newPctVal) {
+            if (activeDetailIndex < 0 || !orders[activeDetailIndex]) return;
+            const parsed = parseFloat(newPctVal);
+            const cleanPct = (Number.isFinite(parsed) && parsed >= 0) ? parsed : 0;
+            orders[activeDetailIndex].codPercent = cleanPct;
+            openOrderDetailPage(activeDetailIndex);
+            updateDashboard();
+            await saveToCloud();
         }
 
         function copyDetailPhone() {
@@ -2386,6 +2440,10 @@
             document.getElementById('filtCount').innerText = filtCount;
             document.getElementById('filtSales').innerText = filtSales + ' BDT';
             document.getElementById('filtDue').innerText = filtDue + ' BDT';
+
+            if (typeof window.updateOriginalSales === 'function') {
+                window.updateOriginalSales();
+            }
         }
 
         async function changeStatus(index, newStatus) {
@@ -2408,6 +2466,8 @@
             const discount = parseFloat(document.getElementById('discount').value) || 0;
             const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
             const delivery = parseFloat(document.getElementById('deliveryZone').value);
+            const rawCodPct = parseFloat(document.getElementById('codPercent').value);
+            const orderCodPercent = Number.isFinite(rawCodPct) && rawCodPct >= 0 ? rawCodPct : 1;
 
             const itemRows = document.querySelectorAll('.item-row');
             let subtotal = 0, summaryList = [], itemsList = [];
@@ -2432,7 +2492,8 @@
 
             const newOrder = { 
                 id: orderId, date: today, name, phone, address, note,
-                deliveryMode, itemsSummary, itemsList, subtotal, discount, delivery, 
+                deliveryMode, itemsSummary, itemsList, subtotal, discount, delivery,
+                codPercent: orderCodPercent,
                 totalBill, advance, dueAmount, status: 'Pending',
                 consignmentId: '', trackingCode: '', courierStatus: ''
             };
@@ -2456,6 +2517,7 @@
             await saveToCloud();
 
             document.getElementById('orderForm').reset();
+            document.getElementById('codPercent').value = '1';
             document.getElementById('fraudResultBox').style.display = 'none';
             btn.disabled = false;
             handleDeliveryModeChange('steadfast');
@@ -2498,122 +2560,93 @@
             }
         }
 
+        (function initOriginalNetSalesBlock() {
+            const FALLBACK_COD_KEY = "tc_original_sales_cod_pct";
 
-      (function initOriginalNetSalesBlock() {
-  const COD_RATE_KEY = "tc_original_sales_cod_pct";
+            function readFallbackCodPercent() {
+                const input = document.getElementById("customCodPercentInput");
+                const saved = localStorage.getItem(FALLBACK_COD_KEY);
+                if (input && saved !== null && document.activeElement !== input) {
+                    input.value = saved;
+                }
+                const raw = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 1);
+                return Number.isFinite(raw) && raw >= 0 ? raw : 1;
+            }
 
-  function readCodPercent() {
-    const input = document.getElementById("customCodPercentInput");
-    const saved = localStorage.getItem(COD_RATE_KEY);
-    if (input && saved !== null && document.activeElement !== input) {
-      input.value = saved;
-    }
-    const raw = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 0);
-    return Number.isFinite(raw) && raw >= 0 ? raw : 0;
-  }
+            function findOrdersArray() {
+                if (Array.isArray(window.orders)) return window.orders;
+                if (Array.isArray(orders)) return orders;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && /order/i.test(key)) {
+                        try {
+                            const data = JSON.parse(localStorage.getItem(key));
+                            if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object") {
+                                return data;
+                            }
+                        } catch (_) {}
+                    }
+                }
+                return [];
+            }
 
-  function findOrdersArray() {
-    if (Array.isArray(window.orders)) return window.orders;
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && /order/i.test(key)) {
-        try {
-          const data = JSON.parse(localStorage.getItem(key));
-          if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object") {
-            return data;
-          }
-        } catch (_) {}
-      }
-    }
-    return [];
-  }
+            function updateOriginalSales() {
+                const ordersList = findOrdersArray();
+                const fallbackPct = readFallbackCodPercent();
 
+                let exclDeliverySum = 0;
+                let totalCodDeducted = 0;
+                let finalNetSalesSum = 0;
 
-          (function initOriginalNetSalesBlock() {
-  const FALLBACK_COD_KEY = "tc_original_sales_cod_pct";
+                if (ordersList.length > 0) {
+                    ordersList.forEach((order) => {
+                        if (!order || order.status === "Returned") return;
+                        const subtotal = Number(order.subtotal ?? order.itemsTotal ?? order.productTotal ?? 0) || 0;
+                        const delivery = Number(order.deliveryCharge ?? order.delivery ?? order.delivery_charge ?? 0) || 0;
+                        const discount = Number(order.discount ?? 0) || 0;
+                        const grossBill = Number(order.total ?? order.totalBill ?? order.grandTotal ?? (subtotal + delivery - discount)) || 0;
 
-  function readFallbackCodPercent() {
-    const input = document.getElementById("customCodPercentInput");
-    const saved = localStorage.getItem(FALLBACK_COD_KEY);
-    if (input && saved !== null && document.activeElement !== input) {
-      input.value = saved;
-    }
-    const raw = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 1);
-    return Number.isFinite(raw) && raw >= 0 ? raw : 1;
-  }
+                        const orderPct = (order.codPercent !== undefined && order.codPercent !== null && Number.isFinite(Number(order.codPercent)))
+                            ? Math.max(0, Number(order.codPercent))
+                            : fallbackPct;
 
-  function findOrdersArray() {
-    if (Array.isArray(window.orders)) return window.orders;
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && /order/i.test(key)) {
-        try {
-          const data = JSON.parse(localStorage.getItem(key));
-          if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object") {
-            return data;
-          }
-        } catch (_) {}
-      }
-    }
-    return [];
-  }
+                        const afterDelivery = Math.max(0, grossBill - delivery);
+                        const codAmount = Math.round((grossBill * orderPct) / 100);
+                        const netForOrder = Math.max(0, grossBill - delivery - codAmount);
 
-  function updateOriginalSales() {
-    const ordersList = findOrdersArray();
-    const fallbackPct = readFallbackCodPercent();
+                        exclDeliverySum += afterDelivery;
+                        totalCodDeducted += codAmount;
+                        finalNetSalesSum += netForOrder;
+                    });
+                } else {
+                    const grossText = document.getElementById("totalRevenue")?.textContent || "0";
+                    const grossFallback = Number(grossText.replace(/[^0-9.]/g, "")) || 0;
+                    exclDeliverySum = grossFallback;
+                    totalCodDeducted = Math.round((grossFallback * fallbackPct) / 100);
+                    finalNetSalesSum = Math.max(0, grossFallback - totalCodDeducted);
+                }
 
-    let exclDeliverySum = 0;
-    let totalCodDeducted = 0;
-    let finalNetSalesSum = 0;
+                const finalEl = document.getElementById("netAfterDeliveryCodVal");
+                const exclEl = document.getElementById("onlyExclDeliveryVal");
+                const codEl = document.getElementById("deductedCodVal");
 
-    if (ordersList.length > 0) {
-      ordersList.forEach((order) => {
-        if (!order || order.status === "Returned") return;
-        const subtotal = Number(order.subtotal ?? order.itemsTotal ?? order.productTotal ?? 0) || 0;
-        const delivery = Number(order.deliveryCharge ?? order.delivery ?? order.delivery_charge ?? 0) || 0;
-        const discount = Number(order.discount ?? 0) || 0;
-        const grossBill = Number(order.total ?? order.totalBill ?? order.grandTotal ?? (subtotal + delivery - discount)) || 0;
+                if (finalEl) finalEl.textContent = `${finalNetSalesSum} BDT`;
+                if (exclEl) exclEl.textContent = `${exclDeliverySum} BDT`;
+                if (codEl) codEl.textContent = `${totalCodDeducted} BDT`;
+            }
 
-        const orderPct = (order.codPercent !== undefined && order.codPercent !== null && Number.isFinite(Number(order.codPercent)))
-          ? Math.max(0, Number(order.codPercent))
-          : fallbackPct;
+            window.updateOriginalSales = updateOriginalSales;
 
-        const afterDelivery = Math.max(0, grossBill - delivery);
-        const codAmount = Math.round((grossBill * orderPct) / 100);
-        const netForOrder = Math.max(0, grossBill - delivery - codAmount);
+            document.addEventListener("input", (event) => {
+                if (event.target && event.target.id === "customCodPercentInput") {
+                    localStorage.setItem(FALLBACK_COD_KEY, event.target.value);
+                    updateOriginalSales();
+                }
+            });
 
-        exclDeliverySum += afterDelivery;
-        totalCodDeducted += codAmount;
-        finalNetSalesSum += netForOrder;
-      });
-    } else {
-      const grossText = document.getElementById("totalRevenue")?.textContent || "0";
-      const grossFallback = Number(grossText.replace(/[^0-9.]/g, "")) || 0;
-      exclDeliverySum = grossFallback;
-      totalCodDeducted = Math.round((grossFallback * fallbackPct) / 100);
-      finalNetSalesSum = Math.max(0, grossFallback - totalCodDeducted);
-    }
-
-    const finalEl = document.getElementById("netAfterDeliveryCodVal");
-    const exclEl = document.getElementById("onlyExclDeliveryVal");
-    const codEl = document.getElementById("deductedCodVal");
-
-    if (finalEl) finalEl.textContent = `${finalNetSalesSum} BDT`;
-    if (exclEl) exclEl.textContent = `${exclDeliverySum} BDT`;
-    if (codEl) codEl.textContent = `${totalCodDeducted} BDT`;
-  }
-
-  document.addEventListener("input", (event) => {
-    if (event.target && event.target.id === "customCodPercentInput") {
-      localStorage.setItem(FALLBACK_COD_KEY, event.target.value);
-      updateOriginalSales();
-    }
-  });
-
-  document.addEventListener("DOMContentLoaded", updateOriginalSales);
-  window.addEventListener("load", updateOriginalSales);
-  setInterval(updateOriginalSales, 1500);
-})();
+            document.addEventListener("DOMContentLoaded", updateOriginalSales);
+            window.addEventListener("load", updateOriginalSales);
+        })();
     </script>
 </body>
 </html>
