@@ -838,6 +838,21 @@
             <div class="stat-card green"><h3>Today's Sales</h3><p id="todaySales">0 BDT</p></div>
             <div class="stat-card purple"><h3>This Month Sales</h3><p id="monthSales">0 BDT</p></div>
             <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
+           
+            <div class="stat-card green" id="originalSalesBlock">
+  <h3>Net Sales (Excl. Delivery &amp; COD)</h3>
+  <p id="netAfterDeliveryCodVal">0 BDT</p>
+  <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 12px; line-height: 1.5; color: #374151;">
+    <div>
+      Excl. Delivery: <strong id="onlyExclDeliveryVal">0 BDT</strong>
+    </div>
+    <div>
+      COD (<input id="customCodPercentInput" type="number" step="0.1" min="0" value="1" style="width: 50px; padding: 1px 4px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px;">%):
+      <strong id="deductedCodVal">0 BDT</strong>
+    </div>
+  </div>
+</div>
+   
             <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
             <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
             <div class="stat-card gold"><h3>In Review</h3><p id="inReviewCount">0</p></div>
@@ -845,20 +860,6 @@
             <div class="stat-card green"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
             <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
         </div>
-<!-- TOTAL SALES VALUE কার্ডের নিচে বা ড্যাশবোর্ডের সামারি অংশে এই ছোট বক্সটি যুক্ত করো -->
-<div id="courierNetBox" style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 12px; line-height: 1.5; color: #374151;">
-  <div>
-    Excl. Delivery: <strong id="netProductSalesVal">0 BDT</strong>
-    <span style="color: #6b7280;">(Delivery: <span id="totalDeliveryVal">0 BDT</span>)</span>
-  </div>
-  <div>
-    COD Fee (<input id="codRateInput" type="number" step="0.1" min="0" value="1" style="width: 46px; padding: 1px 4px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px;">%):
-    <strong id="totalCodFeeVal">0 BDT</strong>
-  </div>
-  <div style="color: #143d2b;">
-    Est. Net Payout: <strong id="estNetPayoutVal">0 BDT</strong>
-  </div>
-</div>
 
 
         <!-- Product Preset Suggestions -->
@@ -2530,31 +2531,89 @@
 
     const codRate = getCodRate();
     const productValue = Math.max(0, grossTotal - deliveryTotal);
-    // COD চার্জ সাধারণত মোট সংগ্রহযোগ্য COD অ্যামাউন্টের ওপর শতাংশে হিসাব হয়
-    const codFee = Math.round((grossTotal * codRate) / 100);
-    const estNetPayout = Math.max(0, grossTotal - deliveryTotal - codFee);
+(function initOriginalNetSalesBlock() {
+  const COD_RATE_KEY = "tc_original_sales_cod_pct";
 
-    const prodEl = document.getElementById("netProductSalesVal");
-    const delEl = document.getElementById("totalDeliveryVal");
-    const codEl = document.getElementById("totalCodFeeVal");
-    const netEl = document.getElementById("estNetPayoutVal");
-
-    if (prodEl) prodEl.textContent = `${productValue} BDT`;
-    if (delEl) delEl.textContent = `${deliveryTotal} BDT`;
-    if (codEl) codEl.textContent = `${codFee} BDT`;
-    if (netEl) netEl.textContent = `${estNetPayout} BDT`;
+  function readCodPercent() {
+    const input = document.getElementById("customCodPercentInput");
+    const saved = localStorage.getItem(COD_RATE_KEY);
+    if (input && saved !== null && document.activeElement !== input) {
+      input.value = saved;
+    }
+    const raw = input ? parseFloat(input.value) : (saved ? parseFloat(saved) : 0);
+    return Number.isFinite(raw) && raw >= 0 ? raw : 0;
   }
 
-  document.addEventListener("input", (e) => {
-    if (e.target && e.target.id === "codRateInput") {
-      localStorage.setItem(STORAGE_KEY, e.target.value);
-      recalcAll();
+  function findOrdersArray() {
+    if (Array.isArray(window.orders)) return window.orders;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && /order/i.test(key)) {
+        try {
+          const data = JSON.parse(localStorage.getItem(key));
+          if (Array.isArray(data) && data.length > 0 && typeof data[0] === "object") {
+            return data;
+          }
+        } catch (_) {}
+      }
+    }
+    return [];
+  }
+
+  function updateOriginalSales() {
+    const orders = findOrdersArray();
+    const codPercent = readCodPercent();
+
+    let exclDeliverySum = 0;
+    let totalCodDeducted = 0;
+    let finalOriginalSalesSum = 0;
+
+    if (orders.length > 0) {
+      orders.forEach((order) => {
+        if (!order) return;
+        const subtotal = Number(order.subtotal ?? order.itemsTotal ?? order.productTotal ?? 0) || 0;
+        const delivery = Number(order.deliveryCharge ?? order.delivery ?? order.delivery_charge ?? 0) || 0;
+        const discount = Number(order.discount ?? 0) || 0;
+        const grossBill = Number(order.total ?? order.totalBill ?? order.grandTotal ?? (subtotal + delivery - discount)) || 0;
+
+        // ১. ডেলিভারি চার্জ বাদ
+        const afterDelivery = Math.max(0, grossBill - delivery);
+        // ২. মোট কালেকশনের (grossBill) ওপর COD % হিসাব
+        const codAmount = Math.round((grossBill * codPercent) / 100);
+        // ৩. ডেলিভারি চার্জ ও COD চার্জ বাদ দিয়ে চূড়ান্ত নেট অ্যামাউন্ট
+        const netForOrder = Math.max(0, grossBill - delivery - codAmount);
+
+        exclDeliverySum += afterDelivery;
+        totalCodDeducted += codAmount;
+        finalOriginalSalesSum += netForOrder;
+      });
+    } else {
+      const grossText = document.getElementById("totalRevenue")?.textContent || "0";
+      const grossFallback = Number(grossText.replace(/[^0-9.]/g, "")) || 0;
+      exclDeliverySum = grossFallback;
+      totalCodDeducted = Math.round((grossFallback * codPercent) / 100);
+      finalOriginalSalesSum = Math.max(0, grossFallback - totalCodDeducted);
+    }
+
+    const finalEl = document.getElementById("netAfterDeliveryCodVal");
+    const exclEl = document.getElementById("onlyExclDeliveryVal");
+    const codEl = document.getElementById("deductedCodVal");
+
+    if (finalEl) finalEl.textContent = `${finalOriginalSalesSum} BDT`;
+    if (exclEl) exclEl.textContent = `${exclDeliverySum} BDT`;
+    if (codEl) codEl.textContent = `${totalCodDeducted} BDT`;
+  }
+
+  document.addEventListener("input", (event) => {
+    if (event.target && event.target.id === "customCodPercentInput") {
+      localStorage.setItem(COD_RATE_KEY, event.target.value);
+      updateOriginalSales();
     }
   });
 
-  document.addEventListener("DOMContentLoaded", recalcAll);
-  window.addEventListener("load", recalcAll);
-  setInterval(recalcAll, 1500);
+  document.addEventListener("DOMContentLoaded", updateOriginalSales);
+  window.addEventListener("load", updateOriginalSales);
+  setInterval(updateOriginalSales, 1500);
 })();
     </script>
 </body>
