@@ -853,11 +853,6 @@
            <div class="stat-card green" id="originalSalesBlock">
                 <h3>Net Sales</h3>
                 <p id="netAfterDeliveryCodVal">0 BDT</p>
-                <div style="margin-top: 8px; font-size: 12px; color: #374151; display: flex; align-items: center; gap: 6px;">
-                    <span>COD (%):</span>
-                    <input type="number" id="originalCodPercentInput" value="1" min="0" max="100" step="0.1"
-                        style="width: 64px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 600;">
-                </div>
             </div>
    
             <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
@@ -2556,9 +2551,7 @@
             }
         }
 
-        (function initOriginalNetSalesBlock() {
-            const STORAGE_KEY = "original_net_sales_cod_percent_v1";
-
+       (function initOriginalNetSalesBlock() {
             function findOrdersArray() {
                 if (Array.isArray(window.orders)) return window.orders;
                 if (typeof orders !== "undefined" && Array.isArray(orders)) return orders;
@@ -2576,34 +2569,13 @@
                 return [];
             }
 
-            function getCodPercent(ordersList) {
-                const input = document.getElementById("originalCodPercentInput");
-                if (input && input.value !== "") {
-                    const val = Number(input.value);
-                    if (Number.isFinite(val) && val >= 0) return val;
-                }
-                const saved = Number(localStorage.getItem(STORAGE_KEY));
-                if (Number.isFinite(saved) && saved >= 0) return saved;
-                if (ordersList.length > 0) {
-                    const firstPct = Number(ordersList[0].codPercent);
-                    if (Number.isFinite(firstPct) && firstPct >= 0) return firstPct;
-                }
-                return 1;
-            }
-
             function updateOriginalSales() {
                 const ordersList = findOrdersArray();
-                const input = document.getElementById("originalCodPercentInput");
-                const pct = getCodPercent(ordersList);
-
-                if (input && document.activeElement !== input) {
-                    input.value = pct;
-                }
-
                 let totalNetSales = 0;
 
                 ordersList.forEach((order) => {
                     if (!order || order.status === "Returned") return;
+
                     const subtotal = Number(order.subtotal ?? order.itemsTotal ?? order.productTotal ?? 0) || 0;
                     const delivery = Number(order.deliveryCharge ?? order.delivery ?? order.delivery_charge ?? 0) || 0;
                     const discount = Number(order.discount ?? 0) || 0;
@@ -2611,7 +2583,7 @@
 
                     const orderPct = (order.codPercent !== undefined && order.codPercent !== null && Number.isFinite(Number(order.codPercent)))
                         ? Math.max(0, Number(order.codPercent))
-                        : pct;
+                        : 0;
 
                     const codAmount = Math.round((grossBill * orderPct) / 100);
                     const netForOrder = Math.max(0, grossBill - delivery - codAmount);
@@ -2625,34 +2597,7 @@
 
             window.updateOriginalSales = updateOriginalSales;
 
-            document.addEventListener("DOMContentLoaded", () => {
-                const input = document.getElementById("originalCodPercentInput");
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (input && saved !== null && saved !== "") {
-                    input.value = saved;
-                }
-                if (input) {
-                    input.addEventListener("input", () => {
-                        localStorage.setItem(STORAGE_KEY, input.value);
-                        const ordersList = findOrdersArray();
-                        const newPct = Math.max(0, Number(input.value) || 0);
-                        ordersList.forEach((order) => {
-                            if (order && order.status !== "Returned") {
-                                order.codPercent = newPct;
-                            }
-                        });
-                        if (typeof window.saveOrdersToStorage === "function") {
-                            window.saveOrdersToStorage();
-                        }
-                        if (typeof window.updateDashboard === "function") {
-                            window.updateDashboard();
-                        }
-                        updateOriginalSales();
-                    });
-                }
-                updateOriginalSales();
-            });
-
+            document.addEventListener("DOMContentLoaded", updateOriginalSales);
             window.addEventListener("load", updateOriginalSales);
         })();
 
