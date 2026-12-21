@@ -349,6 +349,75 @@
         .inv-footer { text-align: center; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569; }
         .inv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 
+
+<!-- এই সেকশনটি তোমার <div class="container"> এর ভেতরে, .history-section এর ঠিক আগে বসাও -->
+<div class="card history-section" id="stockCatalogCard">
+  <h2>
+    <span>Stock & Photo Manager (Syncs to /inventory & /catalog)</span>
+    <button type="button" class="btn-outline btn-sm" style="color:#1b4332;border-color:#1b4332;" onclick="loadInventoryAndIncoming()">Refresh Stock & Queue</button>
+  </h2>
+  <div class="row">
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" id="invProdName" placeholder="e.g. Kashmiri Bangles">
+    </div>
+    <div class="form-group">
+      <label>Price (BDT)</label>
+      <input type="number" id="invProdPrice" min="0" placeholder="350">
+    </div>
+    <div class="form-group">
+      <label>Actual Stock (Admin Only)</label>
+      <input type="number" id="invProdStock" min="0" value="1">
+    </div>
+  </div>
+  <div class="row">
+    <div class="form-group">
+      <label>Image URL (GitHub/Direct Link)</label>
+      <input type="text" id="invProdImgUrl" placeholder="images/bangles.png or https://...">
+    </div>
+    <div class="form-group">
+      <label>Or Upload Photo (Auto-compressed)</label>
+      <input type="file" id="invProdImgFile" accept="image/*">
+    </div>
+  </div>
+  <button type="button" class="btn-gold" onclick="saveInventoryProduct()">Save & Sync Catalog</button>
+  <div style="overflow-x:auto;margin-top:12px;">
+    <table class="history" style="min-width:600px;">
+      <thead>
+        <tr><th>Photo</th><th>Product</th><th>Price</th><th>Stock</th><th>Public Status</th><th>Action</th></tr>
+      </thead>
+      <tbody id="inventoryTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card history-section" id="incomingOrdersCard">
+  <h2>
+    <span>Incoming Web Orders (<span id="incomingCountBadge">0</span>)</span>
+  </h2>
+  <div style="overflow-x:auto;">
+    <table class="history" style="min-width:680px;">
+      <thead>
+        <tr><th>Time</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="incomingOrdersBody"></tbody>
+    </table>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
         /* History Table & Filters */
         .history-section { margin-top: 18px; }
         .history-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
@@ -2729,6 +2798,269 @@
             document.addEventListener("DOMContentLoaded", updateOriginalSales);
             window.addEventListener("load", updateOriginalSales);
         })();
+
+
+
+
+<!-- এই <script> ব্লকটি তোমার existing </script> এর ঠিক আগে বসাও -->
+
+(function () {
+  let inventoryMap = {};
+  let incomingMap = {};
+  let confirmingKeys = new Set();
+
+  function slugId(name) {
+    return String(name || 'item').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('p_' + Date.now());
+  }
+
+  function compressImageFile(file, maxSize = 360, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.saveInventoryProduct = async function () {
+    const name = document.getElementById('invProdName').value.trim();
+    const price = Math.max(0, Number(document.getElementById('invProdPrice').value) || 0);
+    const stock = Math.max(0, parseInt(document.getElementById('invProdStock').value, 10) || 0);
+    let image = document.getElementById('invProdImgUrl').value.trim();
+    const fileInput = document.getElementById('invProdImgFile');
+
+    if (!name) return alert('Product name is required.');
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+      image = await compressImageFile(fileInput.files[0]);
+    }
+
+    const id = slugId(name);
+    await ensureFirebaseAuth();
+
+    const invRecord = { id, name, price, stock, image, updatedAt: Date.now() };
+    const catRecord = { id, name, price, image, inStock: stock > 0, updatedAt: Date.now() };
+
+    await Promise.all([
+      fetch(buildDbEndpoint(`/inventory/${id}.json`), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(invRecord)
+      }),
+      fetch(buildDbEndpoint(`/catalog/${id}.json`), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(catRecord)
+      })
+    ]);
+
+    document.getElementById('invProdName').value = '';
+    document.getElementById('invProdPrice').value = '';
+    document.getElementById('invProdStock').value = '1';
+    document.getElementById('invProdImgUrl').value = '';
+    if (fileInput) fileInput.value = '';
+
+    await loadInventoryAndIncoming();
+    alert(`${name} synced to /inventory & /catalog!`);
+  };
+
+  window.deleteInventoryProduct = async function (id) {
+    if (!confirm('Remove this product from /inventory and /catalog?')) return;
+    await ensureFirebaseAuth();
+    await Promise.all([
+      fetch(buildDbEndpoint(`/inventory/${id}.json`), { method: 'DELETE' }),
+      fetch(buildDbEndpoint(`/catalog/${id}.json`), { method: 'DELETE' })
+    ]);
+    await loadInventoryAndIncoming();
+  };
+
+  function renderInventoryTable() {
+    const tbody = document.getElementById('inventoryTableBody');
+    if (!tbody) return;
+    const rows = Object.values(inventoryMap || {});
+    tbody.innerHTML = rows.length ? '' : '<tr><td colspan="6">No products in /inventory yet.</td></tr>';
+    rows.forEach((p) => {
+      const stock = Number(p.stock) || 0;
+      const thumb = p.image
+        ? `<img src="${escapeHtml(p.image)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">`
+        : '-';
+      tbody.innerHTML += `
+        <tr>
+          <td>${thumb}</td>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td>${escapeHtml(p.price)} BDT</td>
+          <td><strong>${stock}</strong></td>
+          <td>${stock > 0 ? '<span class="badge-courier">In Stock</span>' : '<span class="badge-local">Stock Out</span>'}</td>
+          <td><button type="button" class="btn-remove btn-sm" onclick="deleteInventoryProduct('${escapeHtml(p.id)}')">Del</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  function renderIncomingTable() {
+    const tbody = document.getElementById('incomingOrdersBody');
+    const badge = document.getElementById('incomingCountBadge');
+    if (!tbody) return;
+    const entries = Object.entries(incomingMap || {}).filter(([, v]) => v && v.status !== 'Declined' && v.status !== 'Confirmed');
+    if (badge) badge.textContent = entries.length;
+    tbody.innerHTML = entries.length ? '' : '<tr><td colspan="6">No pending web orders.</td></tr>';
+    entries.forEach(([key, ord]) => {
+      const dt = ord.createdAt ? new Date(ord.createdAt).toLocaleString('en-GB') : '-';
+      tbody.innerHTML += `
+        <tr>
+          <td>${escapeHtml(dt)}</td>
+          <td><strong>${escapeHtml(ord.name)}</strong><br><small>${escapeHtml(ord.phone)} | ${escapeHtml(ord.address)}</small></td>
+          <td>${escapeHtml(ord.itemsSummary || '')}</td>
+          <td><strong>${escapeHtml(ord.totalBill || 0)} BDT</strong></td>
+          <td><span class="badge-local">${escapeHtml(ord.status || 'Pending Approval')}</span></td>
+          <td class="action-btns">
+            <button type="button" class="btn-gold btn-sm" onclick="confirmIncomingOrder('${escapeHtml(key)}')">Confirm</button>
+            <button type="button" class="btn-remove btn-sm" onclick="declineIncomingOrder('${escapeHtml(key)}')">Decline</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  window.loadInventoryAndIncoming = async function () {
+    if (!isCloudConfigured) return;
+    await ensureFirebaseAuth();
+    const [invRes, incRes] = await Promise.all([
+      fetch(buildDbEndpoint('/inventory.json')),
+      fetch(buildDbEndpoint('/incoming_orders.json'))
+    ]);
+    const invData = await invRes.json();
+    const incData = await incRes.json();
+    inventoryMap = (invData && typeof invData === 'object') ? invData : {};
+    incomingMap = (incData && typeof incData === 'object') ? incData : {};
+    renderInventoryTable();
+    renderIncomingTable();
+  };
+
+  window.confirmIncomingOrder = async function (key) {
+    if (confirmingKeys.has(key)) return;
+    const inc = incomingMap[key];
+    if (!inc) return;
+    confirmingKeys.add(key);
+
+    try {
+      await ensureFirebaseAuth();
+      const itemsList = Array.isArray(inc.itemsList) ? inc.itemsList : [];
+
+      for (const item of itemsList) {
+        const id = item.id || slugId(item.name);
+        const cur = inventoryMap[id];
+        if (cur) {
+          const nextStock = Math.max(0, (Number(cur.stock) || 0) - (Number(item.qty) || 1));
+          cur.stock = nextStock;
+          await Promise.all([
+            fetch(buildDbEndpoint(`/inventory/${id}/stock.json`), {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(nextStock)
+            }),
+            fetch(buildDbEndpoint(`/catalog/${id}/inStock.json`), {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(nextStock > 0)
+            })
+          ]);
+        }
+      }
+
+      const subtotal = Number(inc.subtotal) || 0;
+      const delivery = Number(inc.delivery) || 0;
+      const totalBill = Number(inc.totalBill) || (subtotal + delivery);
+      const codPct = (document.getElementById('codPercent') && parseFloat(document.getElementById('codPercent').value)) || 1;
+      const estCourierFee = Math.max(0, Number(localStorage.getItem('tcCourierFeeDefault')) || 115);
+
+      const newOrder = {
+        id: generateNextOrderId(),
+        date: getTodayFormattedGB(),
+        name: inc.name || '',
+        phone: inc.phone || '',
+        address: inc.address || '',
+        note: inc.note || '',
+        deliveryMode: 'steadfast',
+        itemsSummary: inc.itemsSummary || '',
+        itemsList,
+        subtotal,
+        discount: 0,
+        delivery,
+        codPercent: codPct,
+        courierFeeEstimate: estCourierFee,
+        courierActualFee: estCourierFee,
+        courierCodFee: Math.round((totalBill * codPct) / 100),
+        totalBill,
+        advance: 0,
+        dueAmount: totalBill,
+        status: 'Pending',
+        consignmentId: '',
+        trackingCode: '',
+        courierStatus: ''
+      };
+
+      const sfRes = await bookSteadfastParcel(newOrder);
+      if (sfRes && sfRes.success) {
+        newOrder.consignmentId = sfRes.consignment_id;
+        newOrder.trackingCode = sfRes.tracking_code;
+        newOrder.courierStatus = sfRes.courier_status;
+        newOrder.status = mapSteadfastStatus(sfRes.courier_status);
+      }
+
+      orders.unshift(newOrder);
+      window.orders = orders;
+      renderInvoicePreview(newOrder);
+      updateDashboard();
+      await saveToCloud();
+
+      await fetch(buildDbEndpoint(`/incoming_orders/${key}.json`), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Confirmed', confirmedOrderId: newOrder.id })
+      });
+
+      await loadInventoryAndIncoming();
+      alert(`Confirmed ${newOrder.id}! Stock updated & moved to Orders.`);
+    } finally {
+      confirmingKeys.delete(key);
+    }
+  };
+
+  window.declineIncomingOrder = async function (key) {
+    if (!confirm('Decline this web order without deducting stock?')) return;
+    await ensureFirebaseAuth();
+    await fetch(buildDbEndpoint(`/incoming_orders/${key}.json`), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'Declined' })
+    });
+    await loadInventoryAndIncoming();
+  };
+
+  const prevSync = window.syncFromCloud;
+  window.syncFromCloud = async function () {
+    await prevSync();
+    await loadInventoryAndIncoming();
+  };
+})();
+
+
+
+
+
+        
     </script>
 </body>
 </html>
