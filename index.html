@@ -206,6 +206,56 @@
         .stat-card.red p { color: #ef4444; }
         .stat-card.purple p { color: #7c3aed; }
 
+        /* Admin Tab Bar */
+        .admin-tab-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: var(--card);
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            margin-bottom: 18px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .admin-tab-btn {
+            flex: 1;
+            min-width: 135px;
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .admin-tab-btn:hover {
+            background: #e2e8f0;
+            color: var(--primary);
+        }
+        .admin-tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(27,67,50,0.2);
+        }
+        .tab-badge {
+            display: inline-block;
+            background: var(--gold);
+            color: #ffffff;
+            padding: 1px 7px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+        .admin-tab-hidden {
+            display: none !important;
+        }
+
         .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
         @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 
@@ -463,7 +513,7 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .container, header, .stats, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay {
+            .container, header, .stats, .admin-tab-bar, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay {
                 display: none !important;
             }
             #printWrapper {
@@ -906,6 +956,22 @@
             <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
         </div>
 
+        <!-- Clean Tab Bar Navigation -->
+        <div class="admin-tab-bar no-print" id="adminTabBar">
+            <button type="button" class="admin-tab-btn active" data-tab="overview" onclick="switchAdminTab('overview')">
+                1. New Order & Invoice
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="stock" onclick="switchAdminTab('stock')">
+                Stock & Photos
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="incoming" onclick="switchAdminTab('incoming')">
+                Web Orders <span class="tab-badge" id="incomingTabBadge">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="orders" onclick="switchAdminTab('orders')">
+                Orders & Sales
+            </button>
+        </div>
+
         <!-- Product Preset Suggestions -->
         <datalist id="productPresets">
             <option value="Kashmiri Bangles" data-price="350">
@@ -1143,7 +1209,7 @@
         </div>
 
         <!-- Order History & Sales Report -->
-        <div class="card history-section">
+        <div class="card history-section" id="ordersHistoryCard">
             <div class="history-controls">
                 <h2 style="border:none; margin:0; padding:0;">3. Cloud Order Management & Sales Report</h2>
                 <div class="filter-group">
@@ -2897,6 +2963,8 @@
             if (!tbody) return;
             const entries = Object.entries(incomingMap || {}).filter(([, v]) => v && v.status !== 'Declined' && v.status !== 'Confirmed');
             if (badge) badge.textContent = entries.length;
+            const tabBadge = document.getElementById('incomingTabBadge');
+            if (tabBadge) tabBadge.textContent = entries.length;
             tbody.innerHTML = entries.length ? '' : '<tr><td colspan="6">No pending web orders.</td></tr>';
             entries.forEach(([key, ord]) => {
               const dt = ord.createdAt ? new Date(ord.createdAt).toLocaleString('en-GB') : '-';
@@ -3037,6 +3105,59 @@
             await prevSync();
             await loadInventoryAndIncoming();
           };
+        })();
+
+        // ==========================================
+        // CLEAN TAB VIEW SWITCHING (NO LOGIC CHANGED)
+        // ==========================================
+        (function () {
+            const TAB_KEY = 'tc_active_admin_tab';
+
+            window.switchAdminTab = function (tabName) {
+                const sections = {
+                    overview: document.querySelector('.grid'),
+                    stock: document.getElementById('stockCatalogCard'),
+                    incoming: document.getElementById('incomingOrdersCard'),
+                    orders: document.getElementById('ordersHistoryCard')
+                };
+
+                const validTab = sections[tabName] ? tabName : 'overview';
+
+                Object.entries(sections).forEach(([key, el]) => {
+                    if (!el) return;
+                    if (key === validTab) el.classList.remove('admin-tab-hidden');
+                    else el.classList.add('admin-tab-hidden');
+                });
+
+                document.querySelectorAll('#adminTabBar .admin-tab-btn').forEach((btn) => {
+                    if (btn.getAttribute('data-tab') === validTab) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+
+                try {
+                    localStorage.setItem(TAB_KEY, validTab);
+                } catch (e) {}
+            };
+
+            function syncIncomingTabBadge() {
+                const src = document.getElementById('incomingCountBadge');
+                const dst = document.getElementById('incomingTabBadge');
+                if (src && dst) dst.textContent = src.textContent || '0';
+            }
+
+            const prevLoadInv = window.loadInventoryAndIncoming;
+            if (typeof prevLoadInv === 'function') {
+                window.loadInventoryAndIncoming = async function () {
+                    await prevLoadInv();
+                    syncIncomingTabBadge();
+                };
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const savedTab = localStorage.getItem(TAB_KEY) || 'overview';
+                window.switchAdminTab(savedTab);
+                syncIncomingTabBadge();
+            });
         })();
     </script>
 </body>
