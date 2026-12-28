@@ -1,0 +1,3521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tortoise Collective — Cloud Order Manager</title>
+
+    <!-- Native App Experience (PWA) for iPhone, Android & PC -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Tortoise Collective">
+    <meta name="application-name" content="Tortoise Collective">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1b4332">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --gold: #c59b27;
+            --bg: #f4f6f4;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+        .container { max-width: 1200px; margin: auto; }
+
+        /* Modern Glassmorphism Lock Screen */
+        #pinLockOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top right, #2d6a4f, #081c15 70%);
+            z-index: 90000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+            overflow-y: auto;
+            min-height: 100dvh;
+        }
+        .glass-lock-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(197, 155, 39, 0.45);
+            max-width: 375px;
+            width: 100%;
+            border-radius: 24px;
+            padding: 26px 20px 22px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .lock-logo {
+            width: 68px; height: 68px; border-radius: 50%;
+            border: 2.5px solid var(--gold); object-fit: contain; padding: 3px; background: #fff;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+        }
+        .lock-title { margin: 10px 0 2px; font-size: 17px; font-weight: 700; letter-spacing: 1.2px; color: #fff; }
+        .lock-sub { margin: 0 0 12px; font-size: 12px; color: #d8f3dc; }
+
+        /* Glowing PIN Dots */
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 8px 0 10px;
+        }
+        .pin-dot {
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            background: transparent;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pin-dot.filled {
+            background: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.2);
+            box-shadow: 0 0 12px rgba(197, 155, 39, 0.85);
+        }
+        .pin-dots.shake {
+            animation: pinShake 0.4s ease;
+        }
+        .pin-dots.shake .pin-dot {
+            border-color: #ef4444;
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+        }
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .lock-msg { color: #fca5a5; font-size: 11.5px; font-weight: 600; min-height: 18px; margin-bottom: 10px; line-height: 1.4; }
+        .lock-msg.ok { color: #86efac; }
+
+        /* Single Unified Biometric Pill Button */
+        .btn-biometric-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 16px;
+            padding: 11px 16px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(197, 155, 39, 0.3), rgba(197, 155, 39, 0.14));
+            border: 1.5px solid var(--gold);
+            color: #fef08a;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(197, 155, 39, 0.22);
+            transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-biometric-banner:active {
+            transform: scale(0.96);
+            background: rgba(197, 155, 39, 0.45);
+        }
+
+        /* Modern Touch Keypad */
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+            max-width: 255px;
+            margin: 0 auto 14px;
+        }
+        .key-btn {
+            width: 62px; height: 62px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            font-size: 21px; font-weight: 600;
+            display: flex; align-items: center; justify-content: center;
+            margin: auto; cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+        }
+        .key-btn:active {
+            transform: scale(0.9);
+            background: rgba(197, 155, 39, 0.45);
+            border-color: var(--gold);
+        }
+        .key-btn.key-action {
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #d8f3dc;
+        }
+
+        /* Setup / Forgot PIN Form inside Lock Card */
+        .lock-form-box { text-align: left; margin-top: 8px; }
+        .lock-form-box label { color: #e2e8f0; font-size: 12px; margin-bottom: 4px; }
+        .lock-form-box input {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        .lock-form-box input::placeholder { color: rgba(255,255,255,0.5); }
+        .lock-link-btn {
+            background: none; border: none; color: #fde68a; font-size: 12px;
+            text-decoration: underline; cursor: pointer; padding: 4px 8px; margin-top: 2px;
+        }
+        .lock-link-btn:hover { background: none; color: #fff; }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), #081c15);
+            color: white; padding: 16px 20px; border-radius: 12px;
+            margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+            border-bottom: 3px solid var(--gold);
+        }
+        .brand-info { display: flex; align-items: center; gap: 12px; }
+        .brand-logo-header { width: 58px; height: 58px; object-fit: contain; background: white; border-radius: 50%; padding: 4px; border: 2px solid var(--gold); flex-shrink: 0; }
+        .brand-info h1 { margin: 0; font-size: 20px; letter-spacing: 0.8px; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .sync-badge { font-size: 11px; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 20px; font-weight: 600; letter-spacing: 0.3px; }
+        .sync-badge.offline { background: #f59e0b; }
+        .brand-info p { margin: 3px 0 0; font-size: 12px; color: #d8f3dc; font-style: italic; }
+        .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin-bottom: 18px; }
+        .stat-card {
+            background: var(--card); padding: 13px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-left: 4px solid var(--primary);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .stat-card.gold { border-left-color: var(--gold); }
+        .stat-card.blue { border-left-color: #2563eb; }
+        .stat-card.green { border-left-color: #10b981; }
+        .stat-card.red { border-left-color: #ef4444; }
+        .stat-card.purple { border-left-color: #7c3aed; }
+        .stat-card h3 { margin: 0; font-size: 10.5px; color: #64748b; text-transform: uppercase; letter-spacing: 0.3px; }
+        .stat-card p { margin: 5px 0 0; font-size: 17px; font-weight: bold; color: var(--primary); }
+        .stat-card.blue p { color: #2563eb; }
+        .stat-card.green p { color: #10b981; }
+        .stat-card.red p { color: #ef4444; }
+        .stat-card.purple p { color: #7c3aed; }
+
+        /* Admin Tab Bar */
+        .admin-tab-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: var(--card);
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            margin-bottom: 18px;
+            position: static;
+            z-index: 1;
+        }
+        .admin-tab-btn {
+            flex: 1;
+            min-width: 135px;
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .admin-tab-btn:hover {
+            background: #e2e8f0;
+            color: var(--primary);
+        }
+        .admin-tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(27,67,50,0.2);
+        }
+        .tab-badge {
+            display: inline-block;
+            background: var(--gold);
+            color: #ffffff;
+            padding: 1px 7px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+        .admin-tab-hidden {
+            display: none !important;
+        }
+
+        .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card); padding: 18px; border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            transition: box-shadow 0.18s ease, transform 0.18s ease;
+            animation: cardEnter 0.28s ease both;
+        }
+        @keyframes cardEnter { from { opacity: 0.88; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .card h2 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 12.5px; color: #334155; }
+        input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(27,67,50,0.1); }
+
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        @media (max-width: 550px) { .row { flex-direction: column; gap: 0; } }
+
+        /* Phone Checker Box */
+        .phone-input-wrap { display: flex; gap: 6px; }
+        .btn-check { background: #0f766e; padding: 0 10px; font-size: 11.5px; white-space: nowrap; }
+        .btn-check:hover { background: #115e59; }
+        .fraud-result-box { display: none; margin-top: 6px; padding: 8px 10px; border-radius: 6px; font-size: 12px; line-height: 1.5; background: #f8fafc; border: 1px solid #cbd5e1; }
+        .fraud-good { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+        .fraud-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .fraud-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .btn-portal-link { display: inline-block; margin-top: 5px; background: #1b4332; color: #fff; padding: 4px 9px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 600; cursor: pointer; border: none; }
+
+        /* Multi Product Row */
+        .items-container { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; }
+        .item-row { display: grid; grid-template-columns: 2.2fr 1fr 0.7fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+        .item-row:last-child { margin-bottom: 0; }
+        @media (max-width: 550px) {
+            .item-row { grid-template-columns: 1fr 1fr auto; }
+            .item-row > div:first-child { grid-column: 1 / -1; }
+        }
+
+        /* Internal Dashboard Accounting Box inside Edit Modal */
+        .internal-acct-box {
+            background: #f0fdf4;
+            border: 1.5px dashed #10b981;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+        }
+        .internal-acct-box h4 {
+            margin: 0 0 4px;
+            font-size: 13px;
+            color: var(--primary);
+        }
+        .internal-acct-box p {
+            margin: 0 0 10px;
+            font-size: 11.5px;
+            color: #475569;
+        }
+        .net-preview-pill {
+            display: inline-block;
+            background: #1b4332;
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        button { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease; }
+        button:hover { background: var(--primary-light); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-full { width: 100%; font-size: 15px; padding: 12px; }
+        .btn-gold { background: var(--gold); color: #fff; }
+        .btn-gold:hover { background: #b0891e; }
+        .btn-install { background: linear-gradient(135deg, var(--gold), #a67c14); color: #fff; border: 1px solid rgba(255,255,255,0.45); font-size: 11.5px; padding: 6px 11px; }
+        .btn-outline { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); font-size: 11.5px; padding: 6px 10px; }
+        .btn-outline:hover { background: rgba(255,255,255,0.25); }
+        .btn-lock { background: rgba(239, 68, 68, 0.25); border: 1px solid rgba(252, 165, 165, 0.6); font-size: 11.5px; padding: 6px 10px; }
+        .btn-lock:hover { background: rgba(239, 68, 68, 0.45); }
+        .btn-add { background: #334155; padding: 7px 14px; font-size: 12.5px; margin-bottom: 12px; }
+        .btn-remove { background: #ef4444; padding: 9px 11px; font-size: 13px; }
+        .btn-view { background: #0284c7; padding: 5px 9px; font-size: 12px; margin-right: 4px; }
+        .btn-view:hover { background: #0369a1; }
+        .btn-edit { background: #d97706; padding: 5px 9px; font-size: 12px; margin-right: 4px; }
+        .btn-edit:hover { background: #b45309; }
+        .btn-sm { padding: 5px 9px; font-size: 12px; }
+        .btn-reset-filter { background: #64748b; padding: 8px 11px; font-size: 12px; }
+
+        /* Badges */
+        .badge-courier { display: inline-block; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
+        .badge-local { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
+        .badge-partial { display: inline-block; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-top: 3px; }
+
+        /* Invoice Preview */
+        .invoice-box {
+            border: 2px solid var(--primary);
+            padding: 20px;
+            border-radius: 10px;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+        .invoice-box > *:not(.inv-watermark) {
+            position: relative;
+            z-index: 2;
+        }
+        .inv-watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .inv-watermark img {
+            width: 52%;
+            max-width: 230px;
+            max-height: 230px;
+            object-fit: contain;
+            opacity: 0.12;
+            transform: rotate(-12deg);
+            filter: grayscale(10%);
+        }
+        .inv-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
+        .inv-brand { display: flex; align-items: center; gap: 10px; }
+        .inv-logo { width: 58px; height: 58px; object-fit: contain; border-radius: 50%; border: 1.5px solid var(--gold); padding: 2px; background: #fff; flex-shrink: 0; }
+        .inv-brand-text h3 { margin: 0; font-size: 17px; color: var(--primary); letter-spacing: 0.6px; }
+        .inv-brand-text p { margin: 2px 0; font-size: 11px; color: #64748b; }
+        .inv-meta { text-align: right; flex-shrink: 0; }
+        .inv-meta h4 { margin: 0; font-size: 16px; color: var(--gold); letter-spacing: 1.2px; }
+        .inv-meta p { margin: 3px 0 0; font-size: 12px; color: #334155; }
+
+        .inv-customer { background: #f8fafc; padding: 10px 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; border-left: 4px solid var(--primary); }
+        .inv-table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+        .inv-table th { background: var(--primary); color: white; padding: 8px; text-align: left; font-size: 12.5px; }
+        .inv-table td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; font-size: 13px; }
+        .inv-total { text-align: right; font-size: 13.5px; line-height: 1.8; }
+        .cod-box { font-size: 15px; font-weight: bold; color: var(--primary); background: #ecfdf5; padding: 6px 12px; border-radius: 6px; display: inline-block; margin-top: 5px; border: 1.5px solid #6ee7b7; }
+        .inv-footer { text-align: center; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569; }
+        .inv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+        /* History Table & Filters */
+        .history-section { margin-top: 18px; }
+        .history-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .search-box { width: 220px; }
+        .filter-select { width: auto; font-size: 13px; padding: 8px 10px; }
+        .report-summary-bar { display: flex; gap: 15px; flex-wrap: wrap; background: #f8fafc; border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; }
+        table.history { width: 100%; border-collapse: collapse; min-width: 780px; }
+        table.history th, table.history td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+        table.history th { background: #f8fafc; color: var(--primary); }
+        table.history tbody tr { transition: background-color 0.16s ease; }
+        .status-select { padding: 4px 8px; font-size: 12px; border-radius: 4px; font-weight: 600; width: auto; }
+        .action-btns { white-space: nowrap; }
+        .quick-phone-link { color: #0284c7; font-weight: 600; text-decoration: none; }
+
+        /* Desktop-Only Premium Hover Polish */
+        @media (hover: hover) and (pointer: fine) {
+            .glass-lock-card:hover {
+                border-color: rgba(197, 155, 39, 0.72);
+                box-shadow: 0 28px 56px rgba(0, 0, 0, 0.62), 0 0 24px rgba(197, 155, 39, 0.16);
+            }
+            .btn-biometric-banner:hover {
+                transform: translateY(-1px);
+                background: linear-gradient(135deg, rgba(197, 155, 39, 0.42), rgba(197, 155, 39, 0.22));
+                box-shadow: 0 6px 20px rgba(197, 155, 39, 0.34);
+            }
+            .key-btn:hover {
+                transform: translateY(-2px);
+                background: rgba(197, 155, 39, 0.28);
+                border-color: var(--gold);
+                box-shadow: 0 6px 16px rgba(197, 155, 39, 0.26);
+            }
+            .key-btn.key-action:hover {
+                background: rgba(255, 255, 255, 0.16);
+                border-color: rgba(255, 255, 255, 0.45);
+            }
+            .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+            }
+            .card:hover {
+                box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+            }
+            .invoice-box:hover {
+                border-color: var(--gold);
+                box-shadow: 0 8px 20px rgba(197, 155, 39, 0.14);
+            }
+            button:not(:disabled):hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+            }
+            table.history tbody tr:hover {
+                background-color: #f1f5f9;
+            }
+            .quick-phone-link:hover {
+                text-decoration: underline;
+            }
+        }
+
+        /* Full-Screen Dedicated Order Details & Invoice Page */
+        #orderDetailPage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 10000;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .detail-container { max-width: 820px; margin: auto; }
+        .detail-topbar {
+            background: linear-gradient(135deg, var(--primary), #081c15);
+            color: #fff; padding: 12px 16px; border-radius: 10px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+            margin-bottom: 16px; border-bottom: 3px solid var(--gold);
+        }
+        .detail-topbar h2 { margin: 0; font-size: 16px; color: #fff; }
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        @media (max-width: 650px) { .detail-grid { grid-template-columns: 1fr; } }
+        .detail-info-card { background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-top: 3px solid var(--primary); font-size: 13.5px; line-height: 1.7; }
+        .detail-info-card.gold-top { border-top-color: var(--gold); }
+        .detail-info-card h3 { margin: 0 0 8px; font-size: 14px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .modal-card { background: #fff; max-width: 540px; width: 100%; border-radius: 12px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); border-top: 4px solid var(--gold); max-height: 90vh; overflow-y: auto; }
+        .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
+        .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
+
+        /* Print Styles (Full-page A4 layout without shrinking, safe against 2-page clip) */
+        @page {
+            size: A4 portrait;
+            margin: 6mm;
+        }
+        @media print {
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .container, header, .stats, .admin-tab-bar, .grid, .card, .history-section, .no-print, #splashScreen, #orderDetailPage, .modal-overlay, #pinLockOverlay {
+                display: none !important;
+            }
+            #printWrapper {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            #printWrapper .invoice-box {
+                display: block !important;
+                position: relative !important;
+                width: 100% !important;
+                max-width: 196mm !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 auto !important;
+                padding: 10mm 11mm !important;
+                border: 2px solid #1b4332 !important;
+                border-radius: 8px !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            #printWrapper .inv-watermark {
+                position: absolute !important;
+                inset: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                z-index: 1 !important;
+            }
+            #printWrapper .inv-watermark img {
+                width: 280px !important;
+                max-width: 280px !important;
+                max-height: 280px !important;
+                opacity: 0.12 !important;
+                transform: rotate(-12deg) !important;
+            }
+            #printWrapper .inv-top {
+                padding-bottom: 11px !important;
+                margin-bottom: 12px !important;
+                border-bottom: 2.5px solid #c59b27 !important;
+            }
+            #printWrapper .inv-logo {
+                width: 68px !important;
+                height: 68px !important;
+            }
+            #printWrapper .inv-brand-text h3 {
+                font-size: 20px !important;
+            }
+            #printWrapper .inv-brand-text p {
+                font-size: 12px !important;
+            }
+            #printWrapper .inv-meta h4 {
+                font-size: 20px !important;
+            }
+            #printWrapper .inv-meta p {
+                font-size: 13px !important;
+            }
+            #printWrapper .inv-customer {
+                padding: 11px 13px !important;
+                font-size: 13px !important;
+                line-height: 1.55 !important;
+                margin-bottom: 12px !important;
+            }
+            #printWrapper .inv-table {
+                margin: 10px 0 auto 0 !important;
+            }
+            #printWrapper .inv-table th {
+                background: #1b4332 !important;
+                color: #ffffff !important;
+                padding: 9px 12px !important;
+                font-size: 13px !important;
+            }
+            #printWrapper .inv-table td {
+                padding: 7px 10px !important;
+                font-size: 12.5px !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+            }
+            #printWrapper .inv-total {
+                margin-top: 14px !important;
+                font-size: 13.5px !important;
+                line-height: 1.75 !important;
+            }
+            #printWrapper .cod-box {
+                font-size: 16px !important;
+                padding: 8px 16px !important;
+                margin-top: 8px !important;
+            }
+            #printWrapper .inv-footer {
+                margin-top: 14px !important;
+                padding-top: 10px !important;
+                font-size: 11.5px !important;
+                border-top: 1.5px dashed #94a3b8 !important;
+            }
+        }
+        #printWrapper { display: none; }
+
+        /* Adaptive performance and compact mobile navigation */
+        .admin-tab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .admin-tab-btn { min-width: 0; min-height: 44px; line-height: 1.25; }
+        .card, .stat-card, .admin-tab-btn { will-change: auto; }
+        @media (max-width: 650px) {
+            body {
+                padding: 10px 10px calc(24px + env(safe-area-inset-bottom));
+                background: radial-gradient(circle at top, #dce7e1 0%, var(--bg) 45%);
+            }
+            header {
+                padding: 14px;
+                border-radius: 16px;
+                gap: 10px;
+            }
+            .brand-info h1 { font-size: 16px; }
+            .brand-logo-header { width: 46px; height: 46px; }
+            .header-actions {
+                width: 100%;
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 8px;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .header-actions::-webkit-scrollbar { display: none; }
+            .header-actions button {
+                flex: 0 0 auto;
+                white-space: nowrap;
+                min-height: 40px;
+                border-radius: 999px;
+            }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .stat-card {
+                padding: 11px;
+                border-radius: 14px;
+                animation: mobileCardRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            .stat-card p { font-size: 15px; overflow-wrap: anywhere; }
+            .admin-tab-bar {
+                position: sticky;
+                top: 6px;
+                z-index: 50;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+                padding: 7px;
+                border-radius: 16px;
+                background: rgba(255, 255, 255, 0.92);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(27, 67, 50, 0.12);
+            }
+            .admin-tab-btn {
+                padding: 10px 7px;
+                font-size: 12px;
+                min-height: 46px;
+                border-radius: 12px;
+                font-weight: 700;
+            }
+            .card {
+                padding: 15px;
+                border-radius: 16px;
+                border: 1px solid rgba(15, 23, 42, 0.06);
+                animation: mobileCardRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            .history-controls, .filter-group { align-items: stretch; }
+            .search-box, .filter-select { width: 100%; min-width: 0; }
+            .history-section { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .modal-card { padding: 15px; max-height: 88dvh; }
+        }
+        @keyframes mobileCardRise {
+            from { opacity: 0; transform: translate3d(0, 12px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @media (max-width: 380px) {
+            body { padding: 6px; }
+            .admin-tab-btn { font-size: 11px; padding: 9px 5px; }
+            .pin-dots { gap: 10px; }
+            .pin-dot { width: 12px; height: 12px; }
+            .keypad-grid { gap: 8px; }
+            .key-btn { width: 56px; height: 56px; }
+        }
+        .low-motion *, .low-motion *::before, .low-motion *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+
+        /* Unified Splash Screen: smooth bottom-up reveal on PC & iPhone */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100dvh;
+            background: linear-gradient(160deg, #1b4332 0%, #081c15 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+            z-index: 999999;
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, visibility 0.4s ease;
+            will-change: transform, opacity;
+        }
+        #splashScreen.hide {
+            transform: translate3d(0, -18px, 0);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #splashScreen img {
+            width: 96px; height: 96px; border-radius: 50%; border: 2.5px solid #c59b27;
+            background: #fff; object-fit: contain; padding: 4px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+            animation: splashRiseUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #splashScreen .splash-title {
+            color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: 1.5px;
+            margin-top: 16px; text-align: center;
+            animation: splashTextRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+        }
+        #splashScreen .splash-sub {
+            color: #c59b27; font-size: 12px; margin-top: 5px; text-align: center;
+            animation: splashTextRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+        }
+        @keyframes splashRiseUp {
+            0% { transform: translate3d(0, 42px, 0) scale(0.86); opacity: 0; }
+            100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+        }
+        @keyframes splashTextRise {
+            0% { transform: translate3d(0, 26px, 0); opacity: 0; }
+            100% { transform: translate3d(0, 0, 0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Splash Screen -->
+    <div id="splashScreen">
+        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective">
+        <div class="splash-title">TORTOISE COLLECTIVE</div>
+        <div class="splash-sub">Curated with care, made for everyday moments.</div>
+    </div>
+
+    <!-- Modern Glassmorphism Security Lock Screen -->
+    <div id="pinLockOverlay">
+        <div class="glass-lock-card">
+            <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="lock-logo">
+            <div class="lock-title" id="lockTitle">TORTOISE COLLECTIVE</div>
+            <div class="lock-sub" id="lockSub">Enter PIN or Use Face ID / Fingerprint</div>
+
+            <!-- Keypad Unlock View -->
+            <div id="keypadView">
+                <div class="pin-dots" id="pinDots">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="lock-msg" id="lockMsg"></div>
+
+                <!-- Single Unified Biometric Button -->
+                <button type="button" class="btn-biometric-banner" id="biometricUnlockBtn" onclick="triggerBiometricUnlock()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        <circle cx="12" cy="11" r="3"/>
+                        <path d="M7 17c1.5-2 8.5-2 10 0"/>
+                    </svg>
+                    <span id="bioBtnLabel">Unlock with Face ID / Fingerprint</span>
+                </button>
+
+                <div class="keypad-grid">
+                    <button type="button" class="key-btn" onclick="pressPinDigit('1')">1</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('2')">2</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('3')">3</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('4')">4</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('5')">5</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('6')">6</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('7')">7</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('8')">8</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('9')">9</button>
+                    <button type="button" class="key-btn key-action" onclick="clearPinBuffer()" title="Clear">Clear</button>
+                    <button type="button" class="key-btn" onclick="pressPinDigit('0')">0</button>
+                    <button type="button" class="key-btn key-action" onclick="backspacePin()" title="Backspace">⌫</button>
+                </div>
+
+                <button type="button" class="lock-link-btn" onclick="showForgotPinView()">Forgot PIN?</button>
+            </div>
+
+            <!-- First-Time Setup View -->
+            <div id="setupPinView" class="lock-form-box" style="display:none;">
+                <label>Create 6-Digit Security PIN</label>
+                <input type="password" id="setupNewPin" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="6-digit PIN">
+                <label>Master Recovery Key (Used if you forget PIN)</label>
+                <input type="text" id="setupRecoveryKey" placeholder="e.g. Your secret word or birth year">
+                <div class="lock-msg" id="setupMsg"></div>
+                <button type="button" class="btn-full btn-gold" onclick="saveInitialSecuritySetup()">Save PIN & Activate Lock</button>
+            </div>
+
+            <!-- Forgot PIN Recovery View -->
+            <div id="forgotPinView" class="lock-form-box" style="display:none;">
+                <label>Enter Your Master Recovery Key</label>
+                <input type="text" id="recoverKeyInput" placeholder="Enter your secret recovery key">
+                <label>Set New 6-Digit PIN</label>
+                <input type="password" id="recoverNewPin" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="New 6-digit PIN">
+                <div class="lock-msg" id="recoverMsg"></div>
+                <button type="button" class="btn-full btn-gold" onclick="resetPinWithRecovery()">Reset PIN & Unlock</button>
+                <div style="text-align:center; margin-top:8px;">
+                    <button type="button" class="lock-link-btn" onclick="backToKeypadView()">← Back to Keypad</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Container -->
+    <div id="printWrapper"></div>
+
+    <!-- Full-Screen Dedicated Order & Invoice Page -->
+    <div id="orderDetailPage">
+        <div class="detail-container">
+            <div class="detail-topbar">
+                <button type="button" class="btn-outline" onclick="closeOrderDetailPage()">← Back to Dashboard</button>
+                <h2 id="detHeaderId">Order #TC-1001</h2>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-edit btn-sm" onclick="openEditOrderModal(activeDetailIndex)">Edit / Partial Return</button>
+                    <button type="button" class="btn-gold btn-sm" onclick="printDetailInvoice()">Print / PDF</button>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-info-card">
+                    <h3>Customer & Order Summary</h3>
+                    <div><strong>Customer:</strong> <span id="detCustName">-</span></div>
+                    <div>
+                        <strong>Phone:</strong>
+                        <a id="detCustPhoneLink" href="#" style="color:#0284c7; font-weight:600; text-decoration:none;"><span id="detCustPhone">-</span></a>
+                        <button type="button" class="btn-outline btn-sm" style="background:#e2e8f0; color:#1e293b; border:none; margin-left:6px; padding:2px 7px;" onclick="copyDetailPhone()">Copy</button>
+                    </div>
+                    <div><strong>Address:</strong> <span id="detCustAddress">-</span></div>
+                    <div><strong>Order Date:</strong> <span id="detOrderDate">-</span></div>
+                    <div><strong>Items:</strong> <span id="detItems">-</span></div>
+                    <div id="detNoteRow" style="display:none;"><strong>Delivery Note:</strong> <span id="detOrderNote" style="color:#92400e; font-weight:600;">-</span></div>
+                    <div style="margin-top:8px;">
+                        <label style="display:inline-block; margin-right:6px;">Order Status:</label>
+                        <select id="detStatusSelect" class="status-select" onchange="updateStatusFromDetail(this.value)">
+                            <option value="In Review">In Review</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Hold">Hold</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Partial Return">Partial Return</option>
+                            <option value="Returned">Returned</option>
+                        </select>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <label style="display:inline-block; margin-right:6px;">COD Charge (%):</label>
+                        <input type="number" id="detCodPercentInput" step="0.1" min="0" value="1" style="width:75px; display:inline-block; padding:4px 8px; font-size:12px;" onchange="updateCodPercentFromDetail(this.value)">
+                        <span id="detCodAmountText" style="margin-left:8px; font-size:12px; color:#1b4332; font-weight:600;"></span>
+                    </div>
+                </div>
+
+                <div class="detail-info-card gold-top">
+                    <h3>Delivery & Steadfast Courier Info</h3>
+                    <div><strong>Delivery Mode:</strong> <span id="detDeliveryType">-</span></div>
+                    <div><strong>Consignment ID:</strong> <span id="detConsignmentId" style="font-weight:bold; color:var(--primary);">N/A</span></div>
+                    <div>
+                        <strong>Tracking Code:</strong> <span id="detTrackingCode" style="font-weight:bold;">N/A</span>
+                        <button type="button" id="copyTrackingBtn" class="btn-outline btn-sm" style="display:none; background:#e2e8f0; color:#1e293b; border:none; margin-left:6px; padding:2px 7px;" onclick="copyDetailTracking()">Copy</button>
+                    </div>
+                    <div><strong>Courier Live Status:</strong> <span id="detCourierStatus" style="color:#0284c7; font-weight:600;">-</span></div>
+                    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;" id="detCourierActions"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Official Customer Invoice</h2>
+                <div id="detailInvoiceContainer"></div>
+                <div class="inv-actions no-print">
+                    <button type="button" class="btn-gold" onclick="printDetailInvoice()">Print / Save as PDF</button>
+                    <button type="button" onclick="copyDetailWhatsApp()">Copy Msg for WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Order & Partial Return Modal -->
+    <div id="editOrderModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="editModalTitle">Edit Order / Partial Return</h3>
+            <p style="font-size:12px; color:#64748b; margin-top:0;">Modify customer info, adjust item quantities for partial returns, or update internal courier deductions for Dashboard Net Sales.</p>
+            <input type="hidden" id="editOrderIndex">
+            <div class="row">
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" id="editCustName">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="editCustPhone">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Order Date</label>
+                <input type="date" id="editOrderDate">
+            </div>
+            <div class="row">
+                <div class="form-group" style="flex:2;">
+                    <label>Delivery Address</label>
+                    <input type="text" id="editCustAddress">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>Order Status</label>
+                    <select id="editOrderStatus" onchange="refreshEditNetSalesPreview()">
+                        <option value="In Review">In Review</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Hold">Hold</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Partial Return">Partial Return</option>
+                        <option value="Returned">Returned</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Delivery / Rider Note (Optional)</label>
+                <input type="text" id="editOrderNote" placeholder="e.g. Call before delivery / Fragile">
+            </div>
+
+            <label>Items Kept by Customer (Reduce Qty or Remove Returned Item)</label>
+            <div class="items-container" id="editItemsContainer"></div>
+            <button type="button" class="btn-add" onclick="addEditItemRow()">+ Add Item</button>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>Customer Delivery Charge (BDT)</label>
+                    <input type="number" id="editDelivery" min="0" oninput="refreshEditNetSalesPreview()">
+                </div>
+                <div class="form-group">
+                    <label>Discount (BDT)</label>
+                    <input type="number" id="editDiscount" min="0" oninput="refreshEditNetSalesPreview()">
+                </div>
+                <div class="form-group">
+                    <label>Advance Paid (BDT)</label>
+                    <input type="number" id="editAdvance" min="0" oninput="refreshEditNetSalesPreview()">
+                </div>
+            </div>
+
+            <!-- Separate Internal Dashboard Box -->
+            <div class="internal-acct-box">
+                <h4>Internal Courier Deduction (Dashboard Net Sales Only)</h4>
+                <p>Adjust actual courier delivery cut & COD % if courier charged more or less. Does not change customer invoice or COD due.</p>
+                <div class="row">
+                    <div class="form-group" style="margin-bottom:6px;">
+                        <label>Courier Delivery Cut (BDT)</label>
+                        <input type="number" id="editCourierFee" min="0" step="1" oninput="refreshEditNetSalesPreview()">
+                    </div>
+                    <div class="form-group" style="margin-bottom:6px;">
+                        <label>COD Charge (%)</label>
+                        <input type="number" id="editCodPercent" step="0.1" min="0" value="1" oninput="refreshEditNetSalesPreview()">
+                    </div>
+                </div>
+                <div id="editNetPreviewLine" class="net-preview-pill">Order Net Sales: 0 BDT</div>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button type="button" style="background:#64748b;" onclick="closeEditOrderModal()">Cancel</button>
+                <button type="button" class="btn-gold" onclick="saveEditedOrder()">Save Changes & Update Invoice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Steadfast API, Biometric & Security Settings Modal -->
+    <div id="apiModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3>API, Face ID / Fingerprint & Security Settings</h3>
+            <p style="font-size:12px; color:#64748b; margin-top:0;">PIN and recovery values are hashed before syncing. Firebase Security Rules must still restrict database access; client-side locks are not a replacement for server-side authorization.</p>
+
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:8px; margin-bottom:14px;">
+                <strong style="font-size:13px; color:var(--primary);">Biometric Unlock (iPhone Face ID / Android Fingerprint)</strong>
+                <p style="font-size:11.5px; color:#475569; margin:4px 0 8px;">Use this device's biometric prompt as a convenience unlock. Full server-verified WebAuthn protection requires a trusted backend.</p>
+                <button type="button" class="btn-gold btn-sm" onclick="registerBiometricDevice()">Enable Face ID / Fingerprint on This Device</button>
+                <span id="bioStatusText" style="font-size:11.5px; color:#10b981; font-weight:600; margin-left:8px;"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Steadfast API Key</label>
+                <input type="text" id="sfApiKeyInput" placeholder="Enter API Key">
+            </div>
+            <div class="form-group">
+                <label>Steadfast Secret Key</label>
+                <input type="password" id="sfSecretKeyInput" placeholder="Enter Secret Key">
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>Change 6-Digit PIN (Optional)</label>
+                    <input type="password" id="newPinInput" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="New 6-digit PIN">
+                </div>
+                <div class="form-group">
+                    <label>Set New Recovery Key (leave blank to keep current)</label>
+                    <input type="password" id="newRecoveryInput" autocomplete="new-password" placeholder="Enter a new recovery key">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Automatic Lock After Inactivity</label>
+                <select id="autoLockMinutes">
+                    <option value="1">1 minute</option>
+                    <option value="5" selected>5 minutes</option>
+                    <option value="10">10 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">60 minutes</option>
+                </select>
+                <small style="color:#64748b;">The app also locks immediately when it moves to the background.</small>
+            </div>
+            <div class="form-group">
+                <label>CORS Proxy URL (Optional — Leave blank for direct API)</label>
+                <input type="text" id="sfProxyInput" placeholder="https://your-worker.workers.dev">
+            </div>
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+                <button type="button" style="background:#64748b;" onclick="closeApiModal()">Cancel</button>
+                <button type="button" class="btn-gold" onclick="saveApiSettings()">Save All Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Branded Header -->
+        <header>
+            <div class="brand-info">
+                <img id="headerLogo" src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Logo" class="brand-logo-header">
+                <div>
+                    <h1>TORTOISE COLLECTIVE <span id="syncStatus" class="sync-badge offline">Connecting Cloud...</span></h1>
+                    <p>"Curated with care, made for everyday moments." | 01895643645</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-install" id="pwaInstallBtn" style="display:none;" onclick="triggerPwaInstall()">Install App</button>
+                <button type="button" class="btn-outline" id="syncCourierBtn" onclick="autoSyncAllCouriers(true)">Sync Courier</button>
+                <button type="button" class="btn-outline" onclick="openApiModal()">Settings & Face ID</button>
+                <button type="button" class="btn-outline" onclick="syncFromCloud()">Refresh Cloud</button>
+                <button type="button" class="btn-outline" onclick="exportSteadfastCSV()">Courier CSV</button>
+                <button type="button" class="btn-outline" onclick="backupData()">Backup JSON</button>
+                <button type="button" class="btn-lock" onclick="lockAppNow()">Lock App</button>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="stats">
+            <div class="stat-card green"><h3>Today's Sales</h3><p id="todaySales">0 BDT</p></div>
+            <div class="stat-card purple"><h3>This Month Sales</h3><p id="monthSales">0 BDT</p></div>
+            <div class="stat-card gold"><h3>Total Sales Value</h3><p id="totalRevenue">0 BDT</p></div>
+            <div class="stat-card green" id="originalSalesBlock">
+                <h3>Net Sales</h3>
+                <p id="netAfterDeliveryCodVal">0 BDT</p>
+            </div>
+            <div class="stat-card"><h3>COD Receivable</h3><p id="totalDue">0 BDT</p></div>
+            <div class="stat-card"><h3>Total Orders</h3><p id="totalOrders">0</p></div>
+            <div class="stat-card gold"><h3>In Review</h3><p id="inReviewCount">0</p></div>
+            <div class="stat-card blue"><h3>Pending / Shipped</h3><p id="pendingShippedCount">0</p></div>
+            <div class="stat-card green"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
+            <div class="stat-card red"><h3>Returned</h3><p id="returnedCount">0</p></div>
+        </div>
+
+        <!-- Clean Tab Bar Navigation -->
+        <div class="admin-tab-bar no-print" id="adminTabBar">
+            <button type="button" class="admin-tab-btn active" data-tab="overview" onclick="switchAdminTab('overview')">
+                1. New Order & Invoice
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="stock" onclick="switchAdminTab('stock')">
+                Stock & Photos
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="incoming" onclick="switchAdminTab('incoming')">
+                Web Orders <span class="tab-badge" id="incomingTabBadge">0</span>
+            </button>
+            <button type="button" class="admin-tab-btn" data-tab="orders" onclick="switchAdminTab('orders')">
+                Orders & Sales
+            </button>
+        </div>
+
+        <!-- Product Preset Suggestions -->
+        <datalist id="productPresets">
+            <option value="Kashmiri Bangles" data-price="350">
+            <option value="Tulip Bracelet" data-price="250">
+            <option value="Watch-Bracelet Combo" data-price="550">
+            <option value="Press-on Nails Set" data-price="300">
+            <option value="Emaymei Jelly Crystal Lipstick" data-price="220">
+        </datalist>
+
+        <div class="grid">
+            <!-- Left: Order Entry Form -->
+            <div class="card">
+                <h2>1. Create New Order</h2>
+                <form id="orderForm">
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="custName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number (History & Fraud Check)</label>
+                            <div class="phone-input-wrap">
+                                <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" oninput="onPhoneInput(this.value)" required>
+                                <button type="button" class="btn-check" onclick="checkCustomerHistory()">Check</button>
+                            </div>
+                            <div id="fraudResultBox" class="fraud-result-box"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Order Date</label>
+                            <input type="date" id="orderDate" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group" style="flex: 1.4;">
+                            <label>Delivery Method (Courier / Local)</label>
+                            <select id="deliveryMode" onchange="handleDeliveryModeChange(this.value)">
+                                <option value="steadfast">Steadfast Courier (Auto Book Parcel)</option>
+                                <option value="local">Local / Direct Handover (No Courier Book)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Delivery Charge</label>
+                            <select id="deliveryZone">
+                                <option value="60">Inside Dhaka (60)</option>
+                                <option value="120">Outside Dhaka (120)</option>
+                                <option value="100">Sub-Dhaka / Savar (100)</option>
+                                <option value="0">Free / Local (0)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <input type="text" id="custAddress" placeholder="House, Road, Area, Thana, District" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delivery / Rider Note (Optional)</label>
+                        <input type="text" id="orderNote" placeholder="e.g. Call before delivery / Gift wrap">
+                    </div>
+
+                    <label>Products Ordered (Type or Select Preset)</label>
+                    <div class="items-container" id="itemsContainer">
+                        <div class="item-row">
+                            <div>
+                                <label>Item Name</label>
+                                <input type="text" list="productPresets" class="prod-name" placeholder="Select or type item" oninput="autoFillPrice(this)" required>
+                            </div>
+                            <div>
+                                <label>Price (BDT)</label>
+                                <input type="number" class="prod-price" placeholder="350" min="1" required>
+                            </div>
+                            <div>
+                                <label>Qty</label>
+                                <input type="number" class="prod-qty" value="1" min="1" required>
+                            </div>
+                            <div>
+                                <button type="button" class="btn-remove" onclick="removeItem(this)" title="Remove">X</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add" onclick="addNewItem()">+ Add Another Item</button>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Discount (BDT)</label>
+                            <input type="number" id="discount" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Advance Paid (bKash/Nagad)</label>
+                            <input type="number" id="advancePaid" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Estimated Courier Fee (BDT)</label>
+                            <input type="number" id="courierFeeDefault" value="115" min="0" step="1">
+                            <small style="color:#64748b;">Internal estimate only; does not change Steadfast booking or customer invoice.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>COD Charge (%)</label>
+                            <input type="number" id="codPercent" value="1" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label style="opacity:0; user-select:none;">Info</label>
+                            <div style="font-size:12px; color:#64748b; padding-top:8px;">Saved per order so future COD rate changes won't alter old orders.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-full" id="submitBtn">Book Parcel & Generate Invoice</button>
+                </form>
+            </div>
+
+            <!-- Right: Latest Branded Customer Invoice -->
+            <div class="card" id="invoicePreviewCard">
+                <h2>2. Latest Invoice Preview</h2>
+                <div class="invoice-box" id="invoiceArea">
+                    <div class="inv-watermark" aria-hidden="true">
+                        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="">
+                    </div>
+                    <div class="inv-top">
+                        <div class="inv-brand">
+                            <img id="invLogo" src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
+                            <div class="inv-brand-text">
+                                <h3>TORTOISE COLLECTIVE</h3>
+                                <p>Curated with care, made for everyday moments.</p>
+                                <p><strong>Helpline:</strong> 01895643645</p>
+                            </div>
+                        </div>
+                        <div class="inv-meta">
+                            <h4>INVOICE</h4>
+                            <p><strong id="invId">#TC-1001</strong></p>
+                            <p id="invDate">Date: --/--/----</p>
+                        </div>
+                    </div>
+
+                    <div class="inv-customer">
+                        <strong>Customer:</strong> <span id="invName">Customer Name</span><br>
+                        <strong>Phone:</strong> <span id="invPhone">01XXXXXXXXX</span><br>
+                        <strong>Address:</strong> <span id="invAddress">Full Delivery Address</span>
+                        <div id="invNoteLine" style="display:none;"><strong>Note:</strong> <span id="invNoteText"></span></div>
+                    </div>
+
+                    <table class="inv-table">
+                        <thead>
+                            <tr>
+                                <th>Product Description</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invItemsBody">
+                            <tr><td>Sample Item</td><td>1</td><td>0</td><td>0</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="inv-total">
+                        Subtotal: <span id="invSub">0</span> BDT<br>
+                        Discount: -<span id="invDisc">0</span> BDT<br>
+                        Delivery Charge: +<span id="invDel">0</span> BDT<br>
+                        <strong>Total Bill: <span id="invTotalBill">0</span> BDT</strong><br>
+                        Advance Paid: -<span id="invAdv">0</span> BDT<br>
+                        <div class="cod-box">Cash on Delivery (Due): <span id="invDue">0</span> BDT</div>
+                    </div>
+
+                    <div class="inv-footer">
+                        Thank you for shopping with <strong>Tortoise Collective</strong>! Please check the parcel in front of the delivery rider.
+                    </div>
+                </div>
+
+                <div class="inv-actions no-print">
+                    <button type="button" class="btn-gold" onclick="printSinglePageInvoice()">Print / Save as PDF</button>
+                    <button type="button" onclick="copyWhatsAppMessage()">Copy Msg for WhatsApp</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock & Photo Manager -->
+        <div class="card history-section" id="stockCatalogCard">
+            <h2>
+                <span>Stock & Photo Manager (Syncs to /inventory & /catalog)</span>
+                <button type="button" class="btn-outline btn-sm" style="color:#1b4332;border-color:#1b4332;" onclick="loadInventoryAndIncoming()">Refresh Stock & Queue</button>
+            </h2>
+            <div class="row">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="invProdName" placeholder="e.g. Kashmiri Bangles">
+                </div>
+                <div class="form-group">
+                    <label>Price (BDT)</label>
+                    <input type="number" id="invProdPrice" min="0" placeholder="350">
+                </div>
+                <div class="form-group">
+                    <label>Actual Stock (Admin Only)</label>
+                    <input type="number" id="invProdStock" min="0" value="1">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>Image URL (GitHub/Direct Link)</label>
+                    <input type="text" id="invProdImgUrl" placeholder="images/bangles.png or https://...">
+                </div>
+                <div class="form-group">
+                    <label>Or Upload Photo (Auto-compressed)</label>
+                    <input type="file" id="invProdImgFile" accept="image/*">
+                </div>
+            </div>
+            <button type="button" class="btn-gold" onclick="saveInventoryProduct()">Save & Sync Catalog</button>
+            <div style="overflow-x:auto;margin-top:12px;">
+                <table class="history" style="min-width:600px;">
+                    <thead>
+                        <tr><th>Photo</th><th>Product</th><th>Price</th><th>Stock</th><th>Public Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="inventoryTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Incoming Web Orders Queue -->
+        <div class="card history-section" id="incomingOrdersCard">
+            <h2>
+                <span>Incoming Web Orders (<span id="incomingCountBadge">0</span>)</span>
+            </h2>
+            <div style="overflow-x:auto;">
+                <table class="history" style="min-width:680px;">
+                    <thead>
+                        <tr><th>Time</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="incomingOrdersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Order History & Sales Report -->
+        <div class="card history-section" id="ordersHistoryCard">
+            <div class="history-controls">
+                <h2 style="border:none; margin:0; padding:0;">3. Cloud Order Management & Sales Report</h2>
+                <div class="filter-group">
+                    <select id="dateFilterType" class="filter-select" onchange="onDateFilterTypeChange()">
+                        <option value="all">All Dates</option>
+                        <option value="today">Today</option>
+                        <option value="month">This Month</option>
+                        <option value="custom">Custom Date</option>
+                    </select>
+                    <input type="date" id="customFilterDate" class="filter-select" style="display:none;" onchange="updateDashboard()">
+                    <select id="statusFilter" class="filter-select" onchange="updateDashboard()">
+                        <option value="all">All Status</option>
+                        <option value="In Review">In Review</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Hold">Hold</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Partial Return">Partial Return</option>
+                        <option value="Returned">Returned</option>
+                    </select>
+                    <input type="text" id="searchInput" class="search-box" placeholder="Search Name, Phone, ID..." onkeyup="updateDashboard()">
+                    <button type="button" class="btn-reset-filter" onclick="resetHistoryFilters()">Reset</button>
+                </div>
+            </div>
+
+            <div class="report-summary-bar" id="filteredReportBar">
+                <span><strong>Filtered Orders:</strong> <span id="filtCount">0</span></span>
+                <span><strong>Filtered Sales:</strong> <span id="filtSales" style="color:var(--primary); font-weight:bold;">0 BDT</span></span>
+                <span><strong>Filtered Net Sales:</strong> <span id="filtNetSales" style="color:#10b981; font-weight:bold;">0 BDT</span></span>
+                <span><strong>Filtered COD Due:</strong> <span id="filtDue" style="color:#0284c7; font-weight:bold;">0 BDT</span></span>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="history">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Customer & Delivery</th>
+                            <th>Items</th>
+                            <th>Total / COD / Net</th>
+                            <th>Status (Live Sync)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // PWA SERVICE WORKER & INSTALL PROMPT
+        // ==========================================
+        let deferredInstallPrompt = null;
+        window.addEventListener('DOMContentLoaded', () => {
+            const courierDefaultInput = document.getElementById('courierFeeDefault');
+            if (courierDefaultInput) courierDefaultInput.value = localStorage.getItem('tcCourierFeeDefault') || '115';
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                    .catch((error) => console.error('PWA service worker registration failed:', error));
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn && !window.matchMedia('(display-mode: standalone)').matches) {
+                installBtn.style.display = 'inline-block';
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn) installBtn.style.display = 'none';
+        });
+
+        async function triggerPwaInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('pwaInstallBtn');
+                if (installBtn) installBtn.style.display = 'none';
+            }
+        }
+
+        // Safe HTML Escape Helper
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Firebase Realtime Database & Auth Config
+        const FIREBASE_DB_URL = "https://tortoise-collective-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const FIREBASE_API_KEY = "AIzaSyBaKyBu1xLkrQbYhlvTw1ivfGxZkrc_sBQ";
+        const dbBase = FIREBASE_DB_URL.replace(/\/$/, "");
+        const isCloudConfigured = dbBase.startsWith("http");
+
+        let firebaseIdToken = '';
+        let authPromise = null;
+        let isInitialSyncDone = false;
+        let cloudSaveQueue = Promise.resolve();
+
+        let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
+        window.orders = orders;
+        let sfConfig = JSON.parse(localStorage.getItem('tc_sf_config')) || { apiKey: '', secretKey: '', proxyUrl: '' };
+        let securityData = JSON.parse(localStorage.getItem('tc_security')) || { pinHash: '', pinSalt: '', recoveryHash: '', recoverySalt: '' };
+        const SECURITY_ITERATIONS = 310000;
+        const LOCKOUT_KEY = 'tc_pin_lockout_v2';
+        const LOCK_TIMEOUT_KEY = 'tc_auto_lock_minutes';
+        let currentPinBuffer = '';
+        let isVerifyingPin = false;
+        let lastInvoiceText = '';
+        let activeDetailIndex = -1;
+        let activeDetailWhatsAppText = '';
+
+        // Single Deduplicated Background Firebase Anonymous Auth
+        async function ensureFirebaseAuth() {
+            if (firebaseIdToken) return firebaseIdToken;
+            if (!FIREBASE_API_KEY) return '';
+            if (authPromise) return authPromise;
+
+            authPromise = (async () => {
+                try {
+                    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ returnSecureToken: true })
+                    });
+                    const data = await res.json();
+                    if (data && data.idToken) {
+                        firebaseIdToken = data.idToken;
+                        return firebaseIdToken;
+                    }
+                } catch (e) {}
+                return '';
+            })();
+
+            const token = await authPromise;
+            authPromise = null;
+            return token;
+        }
+
+        function buildDbEndpoint(path) {
+            const tokenParam = firebaseIdToken ? `?auth=${firebaseIdToken}` : '';
+            return `${dbBase}${path}${tokenParam}`;
+        }
+
+        async function hashSecuritySecret(secret, saltHex) {
+            const enc = new TextEncoder();
+            const salt = saltHex ? new Uint8Array(saltHex.match(/.{1,2}/g).map(x => parseInt(x, 16))) : crypto.getRandomValues(new Uint8Array(16));
+            const key = await crypto.subtle.importKey('raw', enc.encode(String(secret)), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: SECURITY_ITERATIONS, hash: 'SHA-256' }, key, 256);
+            const hash = Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
+            return { hash, salt: Array.from(salt, b => b.toString(16).padStart(2, '0')).join('') };
+        }
+
+        async function verifySecuritySecret(secret, hash, salt) {
+            if (!hash || !salt || !crypto?.subtle) return false;
+            const result = await hashSecuritySecret(secret, salt);
+            let difference = result.hash.length ^ String(hash).length;
+            const expected = String(hash);
+            for (let i = 0; i < Math.max(result.hash.length, expected.length); i++) {
+                difference |= (result.hash.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+            }
+            return difference === 0;
+        }
+
+        async function upgradeSecurityData(raw) {
+            const data = raw && typeof raw === 'object' ? { ...raw } : {};
+            if (data.pinHash && data.pinSalt) return data;
+            const legacyPin = String(data.pin || '').trim();
+            const legacyRecovery = String(data.recoveryKey || '').trim();
+            if (!legacyPin) return { pinHash: '', pinSalt: '', recoveryHash: '', recoverySalt: '' };
+            const pin = await hashSecuritySecret(legacyPin);
+            const recovery = legacyRecovery ? await hashSecuritySecret(legacyRecovery.toLowerCase()) : { hash: '', salt: '' };
+            const upgraded = { pinHash: pin.hash, pinSalt: pin.salt, recoveryHash: recovery.hash, recoverySalt: recovery.salt, pinLength: legacyPin.length, version: 2 };
+            localStorage.setItem('tc_security', JSON.stringify(upgraded));
+            return upgraded;
+        }
+
+        const LOCKOUT_RESET_MS = 24 * 60 * 60 * 1000;
+        function getLockoutState() {
+            try {
+                const s = JSON.parse(localStorage.getItem(LOCKOUT_KEY)) || { attempts: 0, until: 0, lastAttemptAt: 0 };
+                if (s.lastAttemptAt && Date.now() - s.lastAttemptAt > LOCKOUT_RESET_MS) {
+                    const fresh = { attempts: 0, until: 0, lastAttemptAt: 0 };
+                    setLockoutState(fresh);
+                    return fresh;
+                }
+                return s;
+            } catch (e) {
+                return { attempts: 0, until: 0, lastAttemptAt: 0 };
+            }
+        }
+        function setLockoutState(state) { localStorage.setItem(LOCKOUT_KEY, JSON.stringify(state)); }
+        function lockoutRemainingMs() { return Math.max(0, Number(getLockoutState().until || 0) - Date.now()); }
+        function formatLockout(ms) { return `${Math.ceil(ms / 1000)} seconds`; }
+        function registerWrongPin() {
+            const state = getLockoutState();
+            const nextAttempts = (Number(state.attempts) || 0) + 1;
+            const delays = [0, 0, 0, 0, 15000, 30000, 60000]; // 4th wrong = 15s, 5th = 30s, 6th = 60s
+            const waitMs = nextAttempts <= 3 ? 0 : (delays[Math.min(nextAttempts, delays.length - 1)] || 300000);
+            const updated = {
+                attempts: Math.min(nextAttempts, 10),
+                until: waitMs ? Date.now() + waitMs : 0,
+                lastAttemptAt: Date.now()
+            };
+            setLockoutState(updated);
+            return waitMs;
+        }
+        function clearWrongPinCount() { setLockoutState({ attempts: 0, until: 0, lastAttemptAt: 0 }); }
+
+        function getAutoLockMs() {
+            const minutes = Math.max(1, Math.min(60, Number(localStorage.getItem(LOCK_TIMEOUT_KEY) || 5)));
+            return minutes * 60 * 1000;
+        }
+        let lastUserActivityAt = Date.now();
+        function markUserActivity() {
+            if (sessionStorage.getItem('tc_unlocked') === 'true') {
+                lastUserActivityAt = Date.now();
+                sessionStorage.setItem('tc_last_active_at', String(lastUserActivityAt));
+            }
+        }
+        function enforceAutoLock() {
+            if (sessionStorage.getItem('tc_unlocked') !== 'true') return;
+            if (Date.now() - lastUserActivityAt >= getAutoLockMs()) lockAppNow();
+        }
+        ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(evt => window.addEventListener(evt, markUserActivity, { passive: true }));
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && sessionStorage.getItem('tc_unlocked') === 'true') lockAppNow();
+        });
+        setInterval(enforceAutoLock, 15000);
+
+        function setLockMessage(text, isOk = false) {
+            const msgEl = document.getElementById('lockMsg');
+            if (!msgEl) return;
+            msgEl.innerText = text || '';
+            if (isOk) msgEl.classList.add('ok');
+            else msgEl.classList.remove('ok');
+        }
+
+        function refreshBiometricButtonLabel() {
+            const labelEl = document.getElementById('bioBtnLabel');
+            if (!labelEl) return;
+            const hasCred = !!localStorage.getItem('tc_bio_cred_id');
+            labelEl.innerText = hasCred
+                ? 'Unlock with Face ID / Fingerprint'
+                : 'Face ID / Fingerprint (Not Linked Yet)';
+        }
+
+        // ==========================================
+        // MODERN GLASSMORPHISM LOCK + BIOMETRICS
+        // ==========================================
+        async function initSecuritySystem() {
+            const overlay = document.getElementById('pinLockOverlay');
+            refreshBiometricButtonLabel();
+            try {
+                securityData = await upgradeSecurityData(securityData);
+            } catch (e) {
+                securityData = { pinHash: '', pinSalt: '', recoveryHash: '', recoverySalt: '' };
+            }
+
+            if (sessionStorage.getItem('tc_unlocked') === 'true') {
+                const previousActivity = Number(sessionStorage.getItem('tc_last_active_at') || 0);
+                if (!previousActivity || Date.now() - previousActivity >= getAutoLockMs()) {
+                    sessionStorage.removeItem('tc_unlocked');
+                    sessionStorage.removeItem('tc_last_active_at');
+                } else {
+                    lastUserActivityAt = previousActivity;
+                }
+            }
+
+            if (sessionStorage.getItem('tc_unlocked') === 'true') {
+                overlay.style.display = 'none';
+                await ensureFirebaseAuth();
+                syncFromCloud();
+                return;
+            }
+
+            if (securityData.pinHash) {
+                backToKeypadView();
+            } else {
+                document.getElementById('lockTitle').innerText = "ACTIVATE APP LOCK";
+                document.getElementById('lockSub').innerText = "Create your 6-Digit PIN & Recovery Key";
+                document.getElementById('keypadView').style.display = 'none';
+                document.getElementById('setupPinView').style.display = 'block';
+            }
+
+            await ensureFirebaseAuth();
+            if (isCloudConfigured) {
+                try {
+                    const res = await fetch(buildDbEndpoint('/settings/security.json'));
+                    const cloudSec = await res.json();
+                    if (cloudSec && (cloudSec.pinHash || cloudSec.pin)) {
+                        const wasLegacySecurity = !!cloudSec.pin && !cloudSec.pinHash;
+                        securityData = await upgradeSecurityData(cloudSec);
+                        localStorage.setItem('tc_security', JSON.stringify(securityData));
+                        if (wasLegacySecurity) {
+                            await fetch(buildDbEndpoint('/settings/security.json'), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(securityData) });
+                        }
+
+                        if (document.getElementById('setupPinView').style.display !== 'none') {
+                            backToKeypadView();
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function updatePinDotsUI() {
+            const dots = document.querySelectorAll('#pinDots .pin-dot');
+            const pinLength = Number(securityData.pinLength) || 6;
+            dots.forEach((dot, idx) => {
+                dot.style.display = idx < pinLength ? 'block' : 'none';
+                if (idx < currentPinBuffer.length) dot.classList.add('filled');
+                else dot.classList.remove('filled');
+            });
+        }
+
+        function pressPinDigit(digit) {
+            if (isVerifyingPin || currentPinBuffer.length >= (Number(securityData.pinLength) || 6)) return;
+            const remaining = lockoutRemainingMs();
+            if (remaining > 0) { setLockMessage(`Too many attempts. Try again in ${formatLockout(remaining)}.`); return; }
+            currentPinBuffer += String(digit);
+            setLockMessage('');
+            updatePinDotsUI();
+
+            if (currentPinBuffer.length === (Number(securityData.pinLength) || 6)) {
+                isVerifyingPin = true;
+                setTimeout(() => verifyPinBuffer(), 110);
+            }
+        }
+
+        function backspacePin() {
+            if (isVerifyingPin) return;
+            currentPinBuffer = currentPinBuffer.slice(0, -1);
+            setLockMessage('');
+            updatePinDotsUI();
+        }
+
+        function clearPinBuffer() {
+            if (isVerifyingPin) return;
+            currentPinBuffer = '';
+            setLockMessage('');
+            updatePinDotsUI();
+        }
+
+        async function verifyPinBuffer() {
+            const entered = currentPinBuffer;
+            const remaining = lockoutRemainingMs();
+            if (remaining > 0) {
+                setLockMessage(`Too many attempts. Try again in ${formatLockout(remaining)}.`);
+                currentPinBuffer = ''; isVerifyingPin = false; updatePinDotsUI(); return;
+            }
+            let valid = false;
+            try { valid = await verifySecuritySecret(entered, securityData.pinHash, securityData.pinSalt); } catch (e) {}
+            if (valid) {
+                clearWrongPinCount();
+                isVerifyingPin = false;
+                unlockSuccess();
+            } else {
+                const wait = registerWrongPin();
+                const dotsWrap = document.getElementById('pinDots');
+                dotsWrap.classList.add('shake');
+                const stNow = getLockoutState();
+                const leftFree = Math.max(0, 4 - stNow.attempts);
+                setLockMessage(wait ? `Incorrect PIN. Try again in ${formatLockout(wait)}.` : `Incorrect PIN. ${leftFree} free attempt(s) left before cooldown.`);
+                setTimeout(() => {
+                    dotsWrap.classList.remove('shake');
+                    currentPinBuffer = '';
+                    isVerifyingPin = false;
+                    updatePinDotsUI();
+                }, 420);
+            }
+        }
+
+        function unlockSuccess() {
+            sessionStorage.setItem('tc_unlocked', 'true');
+            lastUserActivityAt = Date.now();
+            sessionStorage.setItem('tc_last_active_at', String(lastUserActivityAt));
+            currentPinBuffer = '';
+            isVerifyingPin = false;
+            updatePinDotsUI();
+            setLockMessage('');
+            document.getElementById('pinLockOverlay').style.display = 'none';
+            if (!isInitialSyncDone) {
+                syncFromCloud();
+            }
+        }
+
+        async function saveInitialSecuritySetup() {
+            const pin = document.getElementById('setupNewPin').value.trim();
+            const rec = document.getElementById('setupRecoveryKey').value.trim();
+            const msg = document.getElementById('setupMsg');
+
+            if (!/^\d{6}$/.test(pin)) {
+                msg.innerText = "PIN must be exactly 6 digits (numbers).";
+                return;
+            }
+            if (rec.length < 8) {
+                msg.innerText = "Enter a Recovery Key (at least 8 characters).";
+                return;
+            }
+
+            if (!crypto?.subtle) { msg.innerText = 'Secure browser encryption is unavailable. Open this app in a modern HTTPS browser.'; return; }
+            const pinResult = await hashSecuritySecret(pin);
+            const recResult = await hashSecuritySecret(rec.toLowerCase());
+            securityData = { pinHash: pinResult.hash, pinSalt: pinResult.salt, recoveryHash: recResult.hash, recoverySalt: recResult.salt, pinLength: 6, version: 2 };
+            localStorage.setItem('tc_security', JSON.stringify(securityData));
+
+            if (isCloudConfigured) {
+                try {
+                    await ensureFirebaseAuth();
+                    await fetch(buildDbEndpoint('/settings/security.json'), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(securityData)
+                    });
+                } catch (e) {}
+            }
+
+            unlockSuccess();
+        }
+
+        function showForgotPinView() {
+            document.getElementById('keypadView').style.display = 'none';
+            document.getElementById('setupPinView').style.display = 'none';
+            document.getElementById('forgotPinView').style.display = 'block';
+            document.getElementById('lockTitle').innerText = "RESET SECURITY PIN";
+            document.getElementById('lockSub').innerText = "Verify your Master Recovery Key";
+            document.getElementById('recoverMsg').innerText = '';
+        }
+
+        function backToKeypadView() {
+            currentPinBuffer = '';
+            isVerifyingPin = false;
+            updatePinDotsUI();
+            refreshBiometricButtonLabel();
+            document.getElementById('forgotPinView').style.display = 'none';
+            document.getElementById('setupPinView').style.display = 'none';
+            document.getElementById('keypadView').style.display = 'block';
+            document.getElementById('lockTitle').innerText = "TORTOISE COLLECTIVE";
+            document.getElementById('lockSub').innerText = "Enter PIN or Use Face ID / Fingerprint";
+            setLockMessage('');
+        }
+
+        async function resetPinWithRecovery() {
+            const enteredKey = document.getElementById('recoverKeyInput').value.trim();
+            const newPin = document.getElementById('recoverNewPin').value.trim();
+            const msg = document.getElementById('recoverMsg');
+
+            const remaining = lockoutRemainingMs();
+            if (remaining > 0) { msg.innerText = `Too many attempts. Try again in ${formatLockout(remaining)}.`; return; }
+            let recoveryValid = false;
+            try { recoveryValid = await verifySecuritySecret(enteredKey.toLowerCase(), securityData.recoveryHash, securityData.recoverySalt); } catch (e) {}
+            if (!recoveryValid) {
+                const wait = registerWrongPin();
+                msg.innerText = wait ? `Recovery key incorrect. Locked for ${formatLockout(wait)}.` : 'Recovery Key does not match!';
+                return;
+            }
+            clearWrongPinCount();
+            if (!/^\d{6}$/.test(newPin)) { msg.innerText = "New PIN must be exactly 6 digits."; return; }
+            const pinResult = await hashSecuritySecret(newPin);
+            securityData.pinHash = pinResult.hash;
+            securityData.pinSalt = pinResult.salt;
+            securityData.pinLength = 6;
+            localStorage.setItem('tc_security', JSON.stringify(securityData));
+            clearWrongPinCount();
+            if (isCloudConfigured) {
+                try {
+                    await ensureFirebaseAuth();
+                    await fetch(buildDbEndpoint('/settings/security.json'), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(securityData)
+                    });
+                } catch (e) {}
+            }
+            unlockSuccess();
+        }
+
+        // WebAuthn Biometric Registration
+        async function registerBiometricDevice() {
+            if (!window.PublicKeyCredential) {
+                return alert("Biometric sensor is not supported on this browser.");
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                window.crypto.getRandomValues(userId);
+
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: challenge,
+                        rp: { name: "Tortoise Collective" },
+                        user: {
+                            id: userId,
+                            name: "owner@tortoisecollective",
+                            displayName: "Tortoise Collective Owner"
+                        },
+                        pubKeyCredParams: [
+                            { alg: -7, type: "public-key" },
+                            { alg: -257, type: "public-key" }
+                        ],
+                        authenticatorSelection: {
+                            authenticatorAttachment: "platform",
+                            userVerification: "required"
+                        },
+                        timeout: 60000
+                    }
+                });
+
+                if (credential) {
+                    const rawIdArr = Array.from(new Uint8Array(credential.rawId));
+                    localStorage.setItem('tc_bio_cred_id', JSON.stringify(rawIdArr));
+                    refreshBiometricButtonLabel();
+                    const statusEl = document.getElementById('bioStatusText');
+                    if (statusEl) statusEl.innerText = "✓ Enabled on this device";
+                    alert("Face ID / Fingerprint enabled! Next time tap the Face ID / Fingerprint button on the lock screen.");
+                }
+            } catch (err) {
+                alert("Could not activate Biometrics. Ensure Face ID / Fingerprint is active in your phone settings and opened via HTTPS.");
+            }
+        }
+
+        async function triggerBiometricUnlock() {
+            const storedId = localStorage.getItem('tc_bio_cred_id');
+            if (!storedId) {
+                setLockMessage("Unlock with PIN first, then open 'Settings & Face ID' to link this device.");
+                return;
+            }
+            if (!window.PublicKeyCredential) {
+                setLockMessage("Biometric unlock is unavailable in this browser. Enter your PIN.");
+                return;
+            }
+            try {
+                setLockMessage("Waiting for Face ID / Fingerprint...", true);
+                const challenge = new Uint8Array(32);
+                window.crypto.getRandomValues(challenge);
+                const credId = new Uint8Array(JSON.parse(storedId));
+
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: challenge,
+                        allowCredentials: [{ id: credId, type: "public-key" }],
+                        userVerification: "required",
+                        timeout: 60000
+                    }
+                });
+                if (assertion) {
+                    unlockSuccess();
+                }
+            } catch (err) {
+                setLockMessage("Biometric verification cancelled. Tap button again or enter PIN.");
+            }
+        }
+
+        function lockAppNow() {
+            sessionStorage.removeItem('tc_unlocked');
+            sessionStorage.removeItem('tc_last_active_at');
+            backToKeypadView();
+            document.getElementById('pinLockOverlay').style.display = 'flex';
+        }
+
+        // Physical Keyboard Support for PIN Keypad
+        window.addEventListener('keydown', (e) => {
+            const overlay = document.getElementById('pinLockOverlay');
+            const keypadView = document.getElementById('keypadView');
+            if (overlay.style.display !== 'none' && keypadView.style.display !== 'none') {
+                if (/^[0-9]$/.test(e.key)) pressPinDigit(e.key);
+                else if (e.key === 'Backspace') backspacePin();
+                else if (e.key === 'Escape') clearPinBuffer();
+            }
+        });
+
+        // ==========================================
+        // CORE ORDER & COURIER LOGIC
+        // ==========================================
+        function getTodayFormattedGB() {
+            return new Date().toLocaleDateString('en-GB');
+        }
+
+        function setDefaultDate() {
+            const dateInput = document.getElementById('orderDate');
+            if (dateInput) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+        }
+
+        function generateNextOrderId() {
+            let maxNum = 1000;
+            orders.forEach(o => {
+                if (o && o.id) {
+                    const match = String(o.id).match(/(\d+)/);
+                    if (match) {
+                        const num = parseInt(match[1], 10);
+                        if (!isNaN(num) && num > maxNum) maxNum = num;
+                    }
+                }
+            });
+            return `#TC-${maxNum + 1}`;
+        }
+
+        let splashShownAt = Date.now();
+        const MIN_SPLASH_MS = 1600;
+
+        function hideSplashScreen() {
+            const splash = document.getElementById('splashScreen');
+            if (!splash || splash.classList.contains('hide')) return;
+            const elapsed = Date.now() - splashShownAt;
+            const remaining = Math.max(0, MIN_SPLASH_MS - elapsed);
+            setTimeout(() => {
+                splash.classList.add('hide');
+            }, remaining);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) document.documentElement.classList.add('low-motion');
+            setDefaultDate();
+            if (orders.length > 0) {
+                renderInvoicePreview(orders[0]);
+                updateDashboard();
+            }
+            hideSplashScreen();
+            initSecuritySystem();
+        });
+
+        window.addEventListener('load', () => {
+            hideSplashScreen();
+        });
+
+        function handleDeliveryModeChange(mode) {
+            const btn = document.getElementById('submitBtn');
+            const zone = document.getElementById('deliveryZone');
+            if (mode === 'local') {
+                btn.innerText = "Save Local Order & Generate Invoice";
+                zone.value = "0";
+            } else {
+                btn.innerText = "Book Parcel & Generate Invoice";
+                if (zone.value === "0") zone.value = "60";
+            }
+        }
+
+        function onDateFilterTypeChange() {
+            const type = document.getElementById('dateFilterType').value;
+            const customInput = document.getElementById('customFilterDate');
+            customInput.style.display = type === 'custom' ? 'inline-block' : 'none';
+            updateDashboard();
+        }
+
+        function resetHistoryFilters() {
+            document.getElementById('dateFilterType').value = 'all';
+            document.getElementById('customFilterDate').value = '';
+            document.getElementById('customFilterDate').style.display = 'none';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            updateDashboard();
+        }
+
+        function mapSteadfastStatus(sfRawStatus) {
+            if (!sfRawStatus) return 'In Review';
+            const s = sfRawStatus.toLowerCase().trim();
+            if (s === 'in_review') return 'In Review';
+            if (s === 'pending' || s === 'unknown') return 'Pending';
+            if (s === 'hold') return 'Hold';
+            if (s === 'delivered' || s === 'delivered_approval_pending') return 'Delivered';
+            if (s === 'partial_delivered' || s === 'partial_delivered_approval_pending') return 'Partial Return';
+            if (s === 'cancelled' || s === 'cancelled_approval_pending') return 'Returned';
+            return sfRawStatus.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function openApiModal() {
+            document.getElementById('sfApiKeyInput').value = sfConfig.apiKey || '';
+            document.getElementById('sfSecretKeyInput').value = sfConfig.secretKey || '';
+            document.getElementById('sfProxyInput').value = sfConfig.proxyUrl || '';
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('newRecoveryInput').value = '';
+            const lockSelect = document.getElementById('autoLockMinutes');
+            if (lockSelect) lockSelect.value = String(localStorage.getItem(LOCK_TIMEOUT_KEY) || '5');
+            document.getElementById('bioStatusText').innerText = localStorage.getItem('tc_bio_cred_id') ? "✓ Enabled on this device" : "";
+            document.getElementById('apiModal').style.display = 'flex';
+        }
+        function closeApiModal() {
+            document.getElementById('apiModal').style.display = 'none';
+        }
+        async function saveApiSettings() {
+            const lockSelect = document.getElementById('autoLockMinutes');
+            if (lockSelect) localStorage.setItem(LOCK_TIMEOUT_KEY, String(Math.max(1, Math.min(60, Number(lockSelect.value) || 5))));
+            sfConfig = {
+                apiKey: document.getElementById('sfApiKeyInput').value.trim(),
+                secretKey: document.getElementById('sfSecretKeyInput').value.trim(),
+                proxyUrl: document.getElementById('sfProxyInput').value.trim().replace(/\/$/, '')
+            };
+            localStorage.setItem('tc_sf_config', JSON.stringify(sfConfig));
+
+            const newPin = document.getElementById('newPinInput').value.trim();
+            const newRec = document.getElementById('newRecoveryInput').value.trim();
+            if (newPin && !/^\d{6}$/.test(newPin)) return alert('New PIN must be exactly 6 digits.');
+            if (newPin) {
+                const pinResult = await hashSecuritySecret(newPin);
+                securityData.pinHash = pinResult.hash;
+                securityData.pinSalt = pinResult.salt;
+                securityData.pinLength = 6;
+                clearWrongPinCount();
+            }
+            if (newRec) {
+                if (newRec.length < 8) return alert('Recovery Key must contain at least 8 characters.');
+                const recResult = await hashSecuritySecret(newRec.toLowerCase());
+                securityData.recoveryHash = recResult.hash;
+                securityData.recoverySalt = recResult.salt;
+            }
+            localStorage.setItem('tc_security', JSON.stringify(securityData));
+
+            closeApiModal();
+            if (isCloudConfigured) {
+                try {
+                    await ensureFirebaseAuth();
+                    await Promise.all([
+                        fetch(buildDbEndpoint('/settings/steadfast.json'), {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(sfConfig)
+                        }),
+                        fetch(buildDbEndpoint('/settings/security.json'), {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(securityData)
+                        })
+                    ]);
+                    alert('Settings, API Keys & Security PIN synced across all your devices!');
+                } catch (e) {
+                    alert('Saved locally (Cloud sync will retry later).');
+                }
+            }
+        }
+
+        async function syncFromCloud() {
+            const badge = document.getElementById('syncStatus');
+            if (!isCloudConfigured) {
+                badge.innerText = "Local Mode";
+                badge.classList.add('offline');
+                updateDashboard();
+                return;
+            }
+            try {
+                badge.innerText = "Syncing...";
+                await ensureFirebaseAuth();
+
+                const [ordersRes, settingsRes, secRes] = await Promise.all([
+                    fetch(buildDbEndpoint('/orders.json')),
+                    fetch(buildDbEndpoint('/settings/steadfast.json')),
+                    fetch(buildDbEndpoint('/settings/security.json'))
+                ]);
+                const data = await ordersRes.json();
+                const cloudSf = await settingsRes.json();
+                const cloudSec = await secRes.json();
+
+                if (data && data.error) {
+                    badge.innerText = "Enable Anonymous Auth in Firebase";
+                    badge.classList.add('offline');
+                    updateDashboard();
+                    return;
+                }
+
+                if (cloudSf && cloudSf.apiKey) {
+                    sfConfig = cloudSf;
+                    localStorage.setItem('tc_sf_config', JSON.stringify(sfConfig));
+                }
+                if (cloudSec && (cloudSec.pinHash || cloudSec.pin)) {
+                    const wasLegacySecurity = !!cloudSec.pin && !cloudSec.pinHash;
+                    securityData = await upgradeSecurityData(cloudSec);
+                    localStorage.setItem('tc_security', JSON.stringify(securityData));
+                    if (wasLegacySecurity) {
+                        await fetch(buildDbEndpoint('/settings/security.json'), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(securityData) });
+                    }
+                }
+
+                if (data) {
+                    const cloudOrders = (Array.isArray(data) ? data : Object.values(data)).filter(Boolean);
+                    const localOrders = Array.isArray(orders) ? orders.filter(Boolean) : [];
+                    const cloudIds = new Set(cloudOrders.map(o => String(o.id || '')).filter(Boolean));
+                    const localOnlyOrders = localOrders.filter(o => !o.id || !cloudIds.has(String(o.id)));
+                    orders = [...cloudOrders, ...localOnlyOrders];
+                    window.orders = orders;
+                    localStorage.setItem('tc_orders', JSON.stringify(orders));
+                    if (localOnlyOrders.length > 0) await saveToCloud();
+                } else if (orders.length > 0) {
+                    await saveToCloud();
+                }
+                isInitialSyncDone = true;
+                badge.innerText = "Cloud Live Synced";
+                badge.classList.remove('offline');
+                if (orders.length > 0) renderInvoicePreview(orders[0]);
+                updateDashboard();
+
+                autoSyncAllCouriers(false);
+            } catch (err) {
+                badge.innerText = "Offline (Saved Locally)";
+                badge.classList.add('offline');
+                updateDashboard();
+            }
+        }
+
+        async function saveToCloud() {
+            window.orders = orders;
+            localStorage.setItem('tc_orders', JSON.stringify(orders));
+            if (!isCloudConfigured) return;
+
+            const saveTask = async () => {
+                const badge = document.getElementById('syncStatus');
+                try {
+                    badge.innerText = "Saving to Cloud...";
+                    await ensureFirebaseAuth();
+                    const payload = JSON.stringify(orders);
+                    const res = await fetch(buildDbEndpoint('/orders.json'), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payload
+                    });
+                    if (!res.ok) throw new Error(`Cloud save failed (${res.status})`);
+                    const result = await res.json();
+                    if (result && result.error) {
+                        badge.innerText = "Cloud Auth Required";
+                        badge.classList.add('offline');
+                        return;
+                    }
+                    badge.innerText = "Cloud Live Synced";
+                    badge.classList.remove('offline');
+                } catch (err) {
+                    badge.innerText = "Offline (Will Sync Later)";
+                    badge.classList.add('offline');
+                }
+            };
+
+            cloudSaveQueue = cloudSaveQueue.catch(() => {}).then(saveTask);
+            await cloudSaveQueue;
+        }
+
+        function getSteadfastEndpoint(path) {
+            if (sfConfig.proxyUrl) return `${sfConfig.proxyUrl}${path}`;
+            return `https://portal.packzy.com/api/v1${path}`;
+        }
+
+        async function autoSyncAllCouriers(showAlert = false) {
+            if (!sfConfig.apiKey || !sfConfig.secretKey) {
+                if (showAlert) openApiModal();
+                return;
+            }
+            const syncBtn = document.getElementById('syncCourierBtn');
+            if (syncBtn) syncBtn.innerText = "Syncing Courier...";
+
+            let updatedCount = 0;
+            for (let i = 0; i < orders.length; i++) {
+                const ord = orders[i];
+                if (ord.consignmentId && ord.status !== 'Delivered' && ord.status !== 'Returned') {
+                    try {
+                        const res = await fetch(getSteadfastEndpoint(`/status_by_cid/${ord.consignmentId}`), {
+                            headers: {
+                                'Api-Key': sfConfig.apiKey,
+                                'Secret-Key': sfConfig.secretKey,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (data && data.delivery_status) {
+                            const newCourierStatus = data.delivery_status;
+                            const mappedStatus = mapSteadfastStatus(newCourierStatus);
+
+                            if (ord.courierStatus !== newCourierStatus || ord.status !== mappedStatus) {
+                                ord.courierStatus = newCourierStatus;
+                                ord.status = mappedStatus;
+                                updatedCount++;
+                            }
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            if (syncBtn) syncBtn.innerText = "Sync Courier";
+            if (updatedCount > 0) {
+                updateDashboard();
+                await saveToCloud();
+                if (activeDetailIndex >= 0) openOrderDetailPage(activeDetailIndex);
+                if (showAlert) alert(`${updatedCount} order(s) synced with Steadfast Live Status!`);
+            } else if (showAlert) {
+                alert('All active Steadfast parcels are already synced!');
+            }
+        }
+
+        let phoneCheckTimer = null;
+        function onPhoneInput(val) {
+            clearTimeout(phoneCheckTimer);
+            const clean = String(val || '').replace(/\D/g, '');
+            if (clean.length === 11) {
+                phoneCheckTimer = setTimeout(() => checkCustomerHistory(), 400);
+            } else {
+                document.getElementById('fraudResultBox').style.display = 'none';
+            }
+        }
+
+        function openSteadfastFraudPortal(phone) {
+            navigator.clipboard.writeText(phone);
+            window.open('https://portal.packzy.com/user/frauds/check', '_blank');
+        }
+
+        function checkCustomerHistory() {
+            const rawPhone = document.getElementById('custPhone').value.trim();
+            const cleanPhone = String(rawPhone || '').replace(/\D/g, '');
+            const box = document.getElementById('fraudResultBox');
+
+            if (cleanPhone.length < 11) {
+                alert('Please enter a valid 11-digit phone number first.');
+                return;
+            }
+
+            const pastOrders = orders.filter(o => String(o && o.phone || '').replace(/\D/g, '') === cleanPhone);
+            const pastDelivered = pastOrders.filter(o => o.status === 'Delivered').length;
+            const pastReturned = pastOrders.filter(o => o.status === 'Returned').length;
+
+            box.style.display = 'block';
+            if (pastOrders.length === 0) {
+                box.className = 'fraud-result-box fraud-warn';
+                box.innerHTML = `
+                    <strong>Tortoise Collective Record:</strong> New Customer (0 previous orders).<br>
+                    <button type="button" class="btn-portal-link" onclick="openSteadfastFraudPortal('${escapeHtml(cleanPhone)}')">Copy Number & Check on Steadfast Portal ↗</button>
+                `;
+            } else if (pastReturned > 0 && pastDelivered === 0) {
+                box.className = 'fraud-result-box fraud-bad';
+                box.innerHTML = `
+                    <strong>Tortoise Collective Record:</strong> ${pastOrders.length} order(s) — ${pastReturned} Returned! (High Risk)<br>
+                    <button type="button" class="btn-portal-link" onclick="openSteadfastFraudPortal('${escapeHtml(cleanPhone)}')">Copy Number & Check on Steadfast Portal ↗</button>
+                `;
+            } else {
+                box.className = 'fraud-result-box fraud-good';
+                box.innerHTML = `
+                    <strong>Tortoise Collective Record:</strong> ${pastOrders.length} order(s) (${pastDelivered} Delivered, ${pastReturned} Returned).<br>
+                    <button type="button" class="btn-portal-link" onclick="openSteadfastFraudPortal('${escapeHtml(cleanPhone)}')">Copy Number & Check on Steadfast Portal ↗</button>
+                `;
+            }
+        }
+
+        async function bookSteadfastParcel(orderObj) {
+            if (!sfConfig.apiKey || !sfConfig.secretKey) {
+                return { success: false, message: 'API Key not configured. Click "Settings & Face ID" in the top bar first.' };
+            }
+            const noteParts = [orderObj.itemsSummary];
+            if (orderObj.note) noteParts.push(`Note: ${orderObj.note}`);
+
+            const payload = {
+                invoice: orderObj.id.replace('#', ''),
+                recipient_name: orderObj.name,
+                recipient_phone: orderObj.phone,
+                recipient_address: orderObj.address,
+                cod_amount: orderObj.dueAmount,
+                note: noteParts.join(' | ')
+            };
+            try {
+                const res = await fetch(getSteadfastEndpoint('/create_order'), {
+                    method: 'POST',
+                    headers: {
+                        'Api-Key': sfConfig.apiKey,
+                        'Secret-Key': sfConfig.secretKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result && result.status === 200 && result.consignment) {
+                    return {
+                        success: true,
+                        consignment_id: result.consignment.consignment_id,
+                        tracking_code: result.consignment.tracking_code,
+                        courier_status: result.consignment.status || 'in_review'
+                    };
+                }
+                return { success: false, message: result.message || 'Steadfast rejected the request.' };
+            } catch (err) {
+                return { success: false, message: 'Browser blocked direct API call (CORS) or network issue.' };
+            }
+        }
+
+        async function checkSteadfastStatus(index) {
+            const ord = orders[index];
+            if (!ord || !ord.consignmentId) return alert('No Consignment ID found for this order.');
+            if (!sfConfig.apiKey || !sfConfig.secretKey) return openApiModal();
+
+            try {
+                const res = await fetch(getSteadfastEndpoint(`/status_by_cid/${ord.consignmentId}`), {
+                    headers: {
+                        'Api-Key': sfConfig.apiKey,
+                        'Secret-Key': sfConfig.secretKey,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await res.json();
+                if (data && data.delivery_status) {
+                    ord.courierStatus = data.delivery_status;
+                    ord.status = mapSteadfastStatus(data.delivery_status);
+
+                    updateDashboard();
+                    await saveToCloud();
+                    if (activeDetailIndex === index) openOrderDetailPage(index);
+                    alert(`Steadfast Status Synced: ${ord.status}`);
+                } else {
+                    alert('Could not fetch status from Steadfast.');
+                }
+            } catch (err) {
+                alert('Unable to connect to Steadfast API.');
+            }
+        }
+
+        async function manualBookFromDetail(index) {
+            const ord = orders[index];
+            if (!ord) return;
+            const res = await bookSteadfastParcel(ord);
+            if (res.success) {
+                ord.deliveryMode = 'steadfast';
+                ord.consignmentId = res.consignment_id;
+                ord.trackingCode = res.tracking_code;
+                ord.courierStatus = res.courier_status;
+                ord.status = mapSteadfastStatus(res.courier_status);
+                updateDashboard();
+                await saveToCloud();
+                openOrderDetailPage(index);
+                alert(`Parcel Booked! Consignment ID: ${res.consignment_id} (${ord.status})`);
+            } else {
+                alert('Booking Failed: ' + res.message);
+            }
+        }
+
+        function getOrderCourierFee(ord) {
+            if (!ord) return 0;
+            const isCourier = ord.deliveryMode === 'steadfast' || !!ord.consignmentId;
+            if (!isCourier && ord.courierActualFee === undefined && ord.courierFeeEstimate === undefined) {
+                return 0;
+            }
+            const rawFee = ord.courierActualFee !== undefined ? ord.courierActualFee : (ord.courierFeeEstimate !== undefined ? ord.courierFeeEstimate : 0);
+            return Math.max(0, Number(rawFee) || 0);
+        }
+
+        function computeOrderNetSales(totalBill, courierFee, codPercent, status) {
+            if (status !== 'Delivered' && status !== 'Partial Return') return 0;
+            const bill = Math.max(0, Number(totalBill) || 0);
+            const fee = Math.max(0, Number(courierFee) || 0);
+            const pct = Math.max(0, Number(codPercent) || 0);
+            const codCut = Math.round((bill * pct) / 100);
+            return Math.max(0, bill - fee - codCut);
+        }
+
+        function getOrderNetSales(ord) {
+            if (!ord || (ord.status !== 'Delivered' && ord.status !== 'Partial Return')) return 0;
+            const grossBill = Number(ord.totalBill ?? ord.total ?? 0) || 0;
+            const fee = getOrderCourierFee(ord);
+            const codPct = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
+            return computeOrderNetSales(grossBill, fee, codPct, ord.status);
+        }
+
+        function refreshEditNetSalesPreview() {
+            const rows = document.querySelectorAll('#editItemsContainer .edit-item-row');
+            let subtotal = 0;
+            rows.forEach(r => {
+                const pPrice = parseFloat(r.querySelector('.edit-prod-price').value) || 0;
+                const pQty = parseInt(r.querySelector('.edit-prod-qty').value, 10) || 1;
+                subtotal += pPrice * pQty;
+            });
+            const delivery = parseFloat(document.getElementById('editDelivery').value) || 0;
+            const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
+            const courierFee = Math.max(0, parseFloat(document.getElementById('editCourierFee').value) || 0);
+            const rawCodPct = parseFloat(document.getElementById('editCodPercent').value);
+            const codPct = Number.isFinite(rawCodPct) && rawCodPct >= 0 ? rawCodPct : 0;
+            const status = document.getElementById('editOrderStatus').value;
+
+            const totalBill = Math.max(0, (subtotal - discount) + delivery);
+            const isSalesRecognized = status === 'Delivered' || status === 'Partial Return';
+            const codCut = isSalesRecognized ? Math.round((totalBill * codPct) / 100) : 0;
+            const orderNet = computeOrderNetSales(totalBill, courierFee, codPct, status);
+
+            const pill = document.getElementById('editNetPreviewLine');
+            if (pill) {
+                pill.textContent = `Order Net Sales: ${orderNet} BDT (Bill ${totalBill} - Courier ${courierFee} - COD ${codCut})`;
+            }
+        }
+
+        function openEditOrderModal(index) {
+            const ord = orders[index];
+            if (!ord) return;
+            document.getElementById('editOrderIndex').value = index;
+            document.getElementById('editModalTitle').innerText = `Edit / Partial Return — ${ord.id}`;
+            document.getElementById('editCustName').value = ord.name;
+            document.getElementById('editCustPhone').value = ord.phone;
+            document.getElementById('editCustAddress').value = ord.address;
+
+            const editDateInput = document.getElementById('editOrderDate');
+            if (editDateInput) {
+                const parts = String(ord.date || '').split('/');
+                if (parts.length === 3) {
+                    const dd = parts[0].padStart(2, '0');
+                    const mm = parts[1].padStart(2, '0');
+                    const yyyy = parts[2];
+                    editDateInput.value = `${yyyy}-${mm}-${dd}`;
+                } else {
+                    editDateInput.value = '';
+                }
+            }
+
+            document.getElementById('editOrderStatus').value = ord.status;
+            document.getElementById('editOrderNote').value = ord.note || '';
+            document.getElementById('editDelivery').value = Number(ord.delivery) || 0;
+            document.getElementById('editDiscount').value = Number(ord.discount) || 0;
+            document.getElementById('editAdvance').value = Number(ord.advance) || 0;
+            document.getElementById('editCourierFee').value = getOrderCourierFee(ord);
+            document.getElementById('editCodPercent').value = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
+
+            const container = document.getElementById('editItemsContainer');
+            container.innerHTML = '';
+
+            if (ord.itemsList && ord.itemsList.length > 0) {
+                ord.itemsList.forEach(item => {
+                    addEditItemRow(item.name, item.price, item.qty);
+                });
+            } else {
+                const legacyItemValue = Math.max(0, (Number(ord.totalBill) || 0) - (Number(ord.delivery) || 0) + (Number(ord.discount) || 0));
+                addEditItemRow(ord.itemsSummary, legacyItemValue, 1);
+            }
+
+            refreshEditNetSalesPreview();
+            document.getElementById('editOrderModal').style.display = 'flex';
+        }
+
+        function addEditItemRow(name = '', price = '', qty = 1) {
+            const container = document.getElementById('editItemsContainer');
+            const row = document.createElement('div');
+            row.className = 'edit-item-row';
+            row.innerHTML = `
+                <input type="text" list="productPresets" class="edit-prod-name" value="${escapeHtml(name)}" placeholder="Item Name" required>
+                <input type="number" class="edit-prod-price" value="${escapeHtml(price)}" placeholder="Price" min="0" oninput="refreshEditNetSalesPreview()" required>
+                <input type="number" class="edit-prod-qty" value="${escapeHtml(qty)}" placeholder="Qty" min="1" oninput="refreshEditNetSalesPreview()" required>
+                <button type="button" class="btn-remove btn-sm" onclick="this.parentElement.remove(); refreshEditNetSalesPreview();" title="Remove Returned Item">X</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function closeEditOrderModal() {
+            document.getElementById('editOrderModal').style.display = 'none';
+        }
+
+        async function saveEditedOrder() {
+            const index = parseInt(document.getElementById('editOrderIndex').value, 10);
+            const ord = orders[index];
+            if (!ord) return;
+
+            const rows = document.querySelectorAll('#editItemsContainer .edit-item-row');
+            const requestedStatus = document.getElementById('editOrderStatus').value;
+            if (rows.length === 0 && requestedStatus !== 'Returned') {
+                return alert('At least one item must remain (or mark status as Returned).');
+            }
+
+            let subtotal = 0, itemsList = [], summaryList = [];
+            rows.forEach(r => {
+                const pName = r.querySelector('.edit-prod-name').value.trim();
+                const pPrice = parseFloat(r.querySelector('.edit-prod-price').value) || 0;
+                const pQty = parseInt(r.querySelector('.edit-prod-qty').value, 10) || 1;
+                const lineTotal = pPrice * pQty;
+                subtotal += lineTotal;
+                itemsList.push({ name: pName, price: pPrice, qty: pQty, total: lineTotal });
+                summaryList.push(`${pName} (x${pQty})`);
+            });
+
+            const delivery = parseFloat(document.getElementById('editDelivery').value) || 0;
+            const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
+            const advance = parseFloat(document.getElementById('editAdvance').value) || 0;
+            const editedCourierFee = Math.max(0, parseFloat(document.getElementById('editCourierFee').value) || 0);
+            const editedCodPct = parseFloat(document.getElementById('editCodPercent').value);
+            const cleanCodPct = (Number.isFinite(editedCodPct) && editedCodPct >= 0) ? editedCodPct : 1;
+            const totalBill = Math.max(0, (subtotal - discount) + delivery);
+            const dueAmount = Math.max(0, totalBill - advance);
+
+            ord.name = document.getElementById('editCustName').value.trim();
+            ord.phone = document.getElementById('editCustPhone').value.trim();
+            const rawEditDate = document.getElementById('editOrderDate')?.value;
+            if (rawEditDate) {
+                ord.date = new Date(rawEditDate + 'T00:00:00').toLocaleDateString('en-GB');
+            }
+            ord.address = document.getElementById('editCustAddress').value.trim();
+            ord.status = document.getElementById('editOrderStatus').value;
+            ord.note = document.getElementById('editOrderNote').value.trim();
+            ord.itemsList = itemsList;
+            ord.itemsSummary = summaryList.join(', ');
+            ord.subtotal = subtotal;
+            ord.delivery = delivery;
+            ord.discount = discount;
+            ord.advance = advance;
+            ord.courierActualFee = editedCourierFee;
+            ord.courierFeeEstimate = editedCourierFee;
+            ord.codPercent = cleanCodPct;
+            ord.courierCodFee = Math.round((totalBill * cleanCodPct) / 100);
+            ord.totalBill = totalBill;
+            ord.dueAmount = dueAmount;
+
+            closeEditOrderModal();
+            if (index === 0) renderInvoicePreview(ord);
+            if (activeDetailIndex === index) openOrderDetailPage(index);
+            updateDashboard();
+            await saveToCloud();
+            alert(`Order ${ord.id} updated successfully!`);
+        }
+
+        function buildInvoiceHTML(ord) {
+            let rowsHtml = '';
+            let sub = ord.subtotal !== undefined ? ord.subtotal : ord.totalBill;
+            let disc = ord.discount || 0;
+            let del = ord.delivery || 0;
+
+            if (ord.itemsList && ord.itemsList.length > 0) {
+                ord.itemsList.forEach(item => {
+                    rowsHtml += `
+                        <tr>
+                            <td>${escapeHtml(item.name)}</td>
+                            <td>${escapeHtml(item.qty)}</td>
+                            <td>${escapeHtml(item.price)} BDT</td>
+                            <td>${escapeHtml(item.total)} BDT</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                rowsHtml = `
+                    <tr>
+                        <td>${escapeHtml(ord.itemsSummary)}</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>${escapeHtml(ord.totalBill)} BDT</td>
+                    </tr>
+                `;
+            }
+
+            const noteHtml = ord.note ? `<br><strong>Note:</strong> ${escapeHtml(ord.note)}` : '';
+
+            return `
+                <div class="invoice-box">
+                    <div class="inv-watermark" aria-hidden="true">
+                        <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="">
+                    </div>
+                    <div class="inv-top">
+                        <div class="inv-brand">
+                            <img src="Tortoise_collective%20logo%20NEW%20EDITION.png" alt="Tortoise Collective" class="inv-logo">
+                            <div class="inv-brand-text">
+                                <h3>TORTOISE COLLECTIVE</h3>
+                                <p>Curated with care, made for everyday moments.</p>
+                                <p><strong>Helpline:</strong> 01895643645</p>
+                            </div>
+                        </div>
+                        <div class="inv-meta">
+                            <h4>INVOICE</h4>
+                            <p><strong>${escapeHtml(ord.id)}</strong></p>
+                            <p>Date: ${escapeHtml(ord.date)}</p>
+                        </div>
+                    </div>
+
+                    <div class="inv-customer">
+                        <strong>Customer:</strong> ${escapeHtml(ord.name)}<br>
+                        <strong>Phone:</strong> ${escapeHtml(ord.phone)}<br>
+                        <strong>Address:</strong> ${escapeHtml(ord.address)}${noteHtml}
+                    </div>
+
+                    <table class="inv-table">
+                        <thead>
+                            <tr>
+                                <th>Product Description</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+
+                    <div class="inv-total">
+                        Subtotal: ${escapeHtml(sub)} BDT<br>
+                        Discount: -${escapeHtml(disc)} BDT<br>
+                        Delivery Charge: +${escapeHtml(del)} BDT<br>
+                        <strong>Total Bill: ${escapeHtml(ord.totalBill)} BDT</strong><br>
+                        Advance Paid: -${escapeHtml(ord.advance || 0)} BDT<br>
+                        <div class="cod-box">Cash on Delivery (Due): ${escapeHtml(ord.dueAmount)} BDT</div>
+                    </div>
+
+                    <div class="inv-footer">
+                        Thank you for shopping with <strong>Tortoise Collective</strong>! Please check the parcel in front of the delivery rider.
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildWhatsAppText(ord) {
+            let trackLine = ord.trackingCode ? `Tracking Code: ${ord.trackingCode}\n` : '';
+            let noteLine = ord.note ? `Note: ${ord.note}\n` : '';
+            return `*TORTOISE COLLECTIVE — Order Confirmation*\n` +
+                `Order ID: ${ord.id}\n` +
+                trackLine +
+                `Name: ${ord.name}\n` +
+                `Phone: ${ord.phone}\n` +
+                `Address: ${ord.address}\n` +
+                noteLine +
+                `Items: ${ord.itemsSummary}\n` +
+                `Total Bill: ${ord.totalBill} BDT | Advance: ${ord.advance || 0} BDT\n` +
+                `*COD Payable: ${ord.dueAmount} BDT*\n` +
+                `Thank you for ordering from Tortoise Collective!`;
+        }
+
+        function renderInvoicePreview(ord) {
+            document.getElementById('invId').innerText = ord.id;
+            document.getElementById('invDate').innerText = 'Date: ' + ord.date;
+            document.getElementById('invName').innerText = ord.name;
+            document.getElementById('invPhone').innerText = ord.phone;
+            document.getElementById('invAddress').innerText = ord.address;
+
+            const noteLine = document.getElementById('invNoteLine');
+            if (ord.note) {
+                noteLine.style.display = 'block';
+                document.getElementById('invNoteText').innerText = ord.note;
+            } else {
+                noteLine.style.display = 'none';
+            }
+
+            const invItemsBody = document.getElementById('invItemsBody');
+            invItemsBody.innerHTML = '';
+
+            if (ord.itemsList && ord.itemsList.length > 0) {
+                ord.itemsList.forEach(item => {
+                    invItemsBody.innerHTML += `
+                        <tr>
+                            <td>${escapeHtml(item.name)}</td>
+                            <td>${escapeHtml(item.qty)}</td>
+                            <td>${escapeHtml(item.price)} BDT</td>
+                            <td>${escapeHtml(item.total)} BDT</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('invSub').innerText = ord.subtotal !== undefined ? ord.subtotal : ord.totalBill;
+                document.getElementById('invDisc').innerText = ord.discount || 0;
+                document.getElementById('invDel').innerText = ord.delivery || 0;
+            } else {
+                invItemsBody.innerHTML = `<tr><td>${escapeHtml(ord.itemsSummary)}</td><td>-</td><td>-</td><td>${escapeHtml(ord.totalBill)} BDT</td></tr>`;
+                document.getElementById('invSub').innerText = ord.totalBill;
+                document.getElementById('invDisc').innerText = 0;
+                document.getElementById('invDel').innerText = 0;
+            }
+
+            document.getElementById('invTotalBill').innerText = ord.totalBill;
+            document.getElementById('invAdv').innerText = ord.advance || 0;
+            document.getElementById('invDue').innerText = ord.dueAmount;
+            lastInvoiceText = buildWhatsAppText(ord);
+        }
+
+        function openOrderDetailPage(index) {
+            const ord = orders[index];
+            if (!ord) return;
+            activeDetailIndex = index;
+
+            document.getElementById('detHeaderId').innerText = `Order ${ord.id}`;
+            document.getElementById('detCustName').innerText = ord.name;
+            document.getElementById('detCustPhone').innerText = ord.phone;
+            document.getElementById('detCustPhoneLink').href = `tel:${ord.phone}`;
+            document.getElementById('detCustAddress').innerText = ord.address;
+            document.getElementById('detOrderDate').innerText = ord.date;
+            document.getElementById('detItems').innerText = ord.itemsSummary;
+
+            const noteRow = document.getElementById('detNoteRow');
+            if (ord.note) {
+                noteRow.style.display = 'block';
+                document.getElementById('detOrderNote').innerText = ord.note;
+            } else {
+                noteRow.style.display = 'none';
+            }
+
+            const statusSel = document.getElementById('detStatusSelect');
+            if (!Array.from(statusSel.options).some(o => o.value === ord.status)) {
+                const opt = new Option(ord.status, ord.status);
+                statusSel.add(opt);
+            }
+            statusSel.value = ord.status;
+
+            const ordCodPct = (ord.codPercent !== undefined && ord.codPercent !== null) ? Number(ord.codPercent) : 1;
+            const detCodInput = document.getElementById('detCodPercentInput');
+            const detCodAmtEl = document.getElementById('detCodAmountText');
+            if (detCodInput) detCodInput.value = ordCodPct;
+            if (detCodAmtEl) {
+                const codTk = ord.status === 'Returned' ? 0 : Math.round(((Number(ord.totalBill) || 0) * ordCodPct) / 100);
+                detCodAmtEl.textContent = `(COD: ${codTk} BDT)`;
+            }
+
+            const isCourier = ord.deliveryMode === 'steadfast' || ord.consignmentId;
+            document.getElementById('detDeliveryType').innerHTML = isCourier
+                ? `<span class="badge-courier">Steadfast Courier</span>`
+                : `<span class="badge-local">Local / Direct Handover</span>`;
+            document.getElementById('detConsignmentId').innerText = ord.consignmentId || 'Not Booked';
+            document.getElementById('detTrackingCode').innerText = ord.trackingCode || 'N/A';
+
+            const copyTrackBtn = document.getElementById('copyTrackingBtn');
+            if (copyTrackBtn) copyTrackBtn.style.display = ord.trackingCode ? 'inline-block' : 'none';
+
+            document.getElementById('detCourierStatus').innerText = ord.courierStatus ? mapSteadfastStatus(ord.courierStatus) : (isCourier ? 'In Review' : 'Local Delivery');
+
+            const actionsDiv = document.getElementById('detCourierActions');
+            if (ord.consignmentId) {
+                actionsDiv.innerHTML = `<button type="button" class="btn-view" onclick="checkSteadfastStatus(${index})">Refresh Courier Status</button>`;
+            } else {
+                actionsDiv.innerHTML = `<button type="button" class="btn-gold btn-sm" onclick="manualBookFromDetail(${index})">Book to Steadfast Now</button>`;
+            }
+
+            document.getElementById('detailInvoiceContainer').innerHTML = buildInvoiceHTML(ord);
+            activeDetailWhatsAppText = buildWhatsAppText(ord);
+
+            document.getElementById('orderDetailPage').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        async function updateCodPercentFromDetail(newPctVal) {
+            if (activeDetailIndex < 0 || !orders[activeDetailIndex]) return;
+            const parsed = parseFloat(newPctVal);
+            const cleanPct = (Number.isFinite(parsed) && parsed >= 0) ? parsed : 0;
+            orders[activeDetailIndex].codPercent = cleanPct;
+            openOrderDetailPage(activeDetailIndex);
+            updateDashboard();
+            await saveToCloud();
+        }
+
+        function copyDetailPhone() {
+            if (activeDetailIndex < 0 || !orders[activeDetailIndex]) return;
+            navigator.clipboard.writeText(orders[activeDetailIndex].phone);
+            alert('Phone number copied!');
+        }
+
+        function copyDetailTracking() {
+            if (activeDetailIndex < 0 || !orders[activeDetailIndex] || !orders[activeDetailIndex].trackingCode) return;
+            navigator.clipboard.writeText(orders[activeDetailIndex].trackingCode);
+            alert('Tracking code copied!');
+        }
+
+        function closeOrderDetailPage() {
+            document.getElementById('orderDetailPage').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            activeDetailIndex = -1;
+        }
+
+        async function updateStatusFromDetail(newStatus) {
+            if (activeDetailIndex >= 0 && orders[activeDetailIndex]) {
+                orders[activeDetailIndex].status = newStatus;
+                updateDashboard();
+                await saveToCloud();
+            }
+        }
+
+        function triggerPrintWithElement(htmlString, invIdText, custNameText) {
+            const cleanId = String(invIdText || 'INV').replace('#', '').trim();
+            const cleanName = String(custNameText || 'Customer').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            // PC: keep exact existing full-page A4 print layout
+            if (!isIOS) {
+                const printWrapper = document.getElementById('printWrapper');
+                printWrapper.innerHTML = htmlString;
+
+                const originalTitle = document.title;
+                document.title = `Invoice_${cleanId}_${cleanName}`;
+
+                let cleaned = false;
+                const cleanup = () => {
+                    if (cleaned) return;
+                    cleaned = true;
+                    document.title = originalTitle;
+                    printWrapper.innerHTML = '';
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        window.print();
+                        setTimeout(cleanup, 5000);
+                    });
+                });
+                return;
+            }
+
+            // iPhone: instant isolated iframe print (avoids lag & 2-page break)
+            const oldFrame = document.getElementById('iosPrintFrame');
+            if (oldFrame) oldFrame.remove();
+
+            const frame = document.createElement('iframe');
+            frame.id = 'iosPrintFrame';
+            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+            document.body.appendChild(frame);
+
+            const doc = frame.contentWindow.document;
+            doc.open();
+            doc.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Invoice_${cleanId}_${cleanName}</title>
+<style>
+  @page { size: A4 portrait; margin: 8mm; }
+  * { box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Arial, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { margin: 0; padding: 0; background: #fff; color: #1e293b; }
+  .invoice-box { position: relative; width: 100%; border: 2px solid #1b4332; border-radius: 8px; padding: 18px; background: #fff; page-break-inside: avoid; break-inside: avoid; }
+  .invoice-box > *:not(.inv-watermark) { position: relative; z-index: 2; }
+  .inv-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; pointer-events: none; }
+  .inv-watermark img { width: 220px; opacity: 0.11; transform: rotate(-12deg); }
+  .inv-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #c59b27; padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
+  .inv-brand { display: flex; align-items: center; gap: 10px; }
+  .inv-logo { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid #c59b27; object-fit: contain; padding: 2px; background: #fff; }
+  .inv-brand-text h3 { margin: 0; font-size: 17px; color: #1b4332; }
+  .inv-brand-text p { margin: 2px 0; font-size: 11px; color: #475569; }
+  .inv-meta { text-align: right; }
+  .inv-meta h4 { margin: 0; font-size: 17px; color: #c59b27; }
+  .inv-meta p { margin: 2px 0 0; font-size: 12px; }
+  .inv-customer { background: #f8fafc; padding: 10px 12px; border-radius: 6px; font-size: 12.5px; line-height: 1.55; border-left: 4px solid #1b4332; margin-bottom: 12px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  .inv-table th { background: #1b4332; color: #fff; padding: 7px 9px; text-align: left; font-size: 12px; }
+  .inv-table td { border-bottom: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; font-size: 12px; }
+  .inv-total { text-align: right; font-size: 13px; line-height: 1.7; margin-top: 10px; }
+  .cod-box { display: inline-block; margin-top: 6px; padding: 6px 12px; border-radius: 6px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #1b4332; font-weight: 700; font-size: 14.5px; }
+  .inv-footer { text-align: center; margin-top: 14px; padding-top: 8px; border-top: 1px dashed #94a3b8; font-size: 11px; color: #475569; }
+</style>
+</head>
+<body>${htmlString}</body>
+</html>`);
+            doc.close();
+
+            frame.onload = () => {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+                setTimeout(() => frame.remove(), 3000);
+            };
+        }
+
+        function printSinglePageInvoice() {
+            const invHtml = document.getElementById('invoiceArea').outerHTML;
+            const invId = document.getElementById('invId').innerText;
+            const custName = document.getElementById('invName').innerText;
+            triggerPrintWithElement(invHtml, invId, custName);
+        }
+
+        function printDetailInvoice() {
+            if (activeDetailIndex < 0 || !orders[activeDetailIndex]) return;
+            const ord = orders[activeDetailIndex];
+            const invHtml = document.getElementById('detailInvoiceContainer').innerHTML;
+            triggerPrintWithElement(invHtml, ord.id, ord.name);
+        }
+
+        function copyWhatsAppMessage() {
+            if (!lastInvoiceText) return alert('Please generate or view an invoice first!');
+            navigator.clipboard.writeText(lastInvoiceText);
+            alert('Order confirmation message copied!');
+        }
+
+        function copyDetailWhatsApp() {
+            if (!activeDetailWhatsAppText) return;
+            navigator.clipboard.writeText(activeDetailWhatsAppText);
+            alert('Order confirmation message copied!');
+        }
+
+        function autoFillPrice(input) {
+            const val = input.value;
+            const options = document.querySelectorAll('#productPresets option');
+            const priceInput = input.closest('.item-row').querySelector('.prod-price');
+            options.forEach(opt => {
+                if (opt.value === val) priceInput.value = opt.getAttribute('data-price');
+            });
+        }
+
+        function addNewItem() {
+            const container = document.getElementById('itemsContainer');
+            const newRow = document.createElement('div');
+            newRow.className = 'item-row';
+            newRow.innerHTML = `
+                <div><input type="text" list="productPresets" class="prod-name" placeholder="Select or type item" oninput="autoFillPrice(this)" required></div>
+                <div><input type="number" class="prod-price" placeholder="Price" min="1" required></div>
+                <div><input type="number" class="prod-qty" value="1" min="1" required></div>
+                <div><button type="button" class="btn-remove" onclick="removeItem(this)" title="Remove">X</button></div>
+            `;
+            container.appendChild(newRow);
+        }
+
+        function removeItem(btn) {
+            const rows = document.querySelectorAll('.item-row');
+            if (rows.length > 1) btn.closest('.item-row').remove();
+            else alert('At least one product is required!');
+        }
+
+        function updateDashboard() {
+            const tbody = document.getElementById('orderHistoryBody');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const dateFilterType = document.getElementById('dateFilterType').value;
+            const customDateRaw = document.getElementById('customFilterDate').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            const todayStr = getTodayFormattedGB();
+            const currentMonthYear = todayStr.slice(3);
+            const customDateGB = customDateRaw ? new Date(customDateRaw + 'T00:00:00').toLocaleDateString('en-GB') : '';
+
+            tbody.innerHTML = '';
+
+            let totalSales = 0, todaySales = 0, monthSales = 0, totalDue = 0;
+            let inReviewCount = 0, pendingShippedCount = 0, deliveredCount = 0, returnedCount = 0;
+            let filtCount = 0, filtSales = 0, filtNetSales = 0, filtDue = 0;
+
+            orders.forEach((ord, index) => {
+                const ordTotal = Number(ord.totalBill) || 0;
+                const ordDue = Number(ord.dueAmount) || 0;
+                const ordNet = getOrderNetSales(ord);
+
+                if (ord.status !== 'Returned') {
+                    totalSales += ordTotal;
+                    if (ord.date === todayStr) todaySales += ordTotal;
+                    if (ord.date && ord.date.endsWith(currentMonthYear)) monthSales += ordTotal;
+                }
+                if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') {
+                    totalDue += ordDue;
+                }
+
+                if (ord.status === 'In Review') inReviewCount++;
+                else if (ord.status === 'Pending' || ord.status === 'Hold' || ord.status === 'Shipped') pendingShippedCount++;
+                else if (ord.status === 'Delivered' || ord.status === 'Partial Return') deliveredCount++;
+                else if (ord.status === 'Returned') returnedCount++;
+
+                const textMatch =
+                    String(ord.name || '').toLowerCase().includes(query) ||
+                    String(ord.phone || '').includes(query) ||
+                    String(ord.id || '').toLowerCase().includes(query) ||
+                    String(ord.trackingCode || '').toLowerCase().includes(query);
+                if (!textMatch) return;
+
+                if (statusFilter !== 'all' && ord.status !== statusFilter) return;
+
+                if (dateFilterType === 'today' && ord.date !== todayStr) return;
+                if (dateFilterType === 'month' && (!ord.date || !ord.date.endsWith(currentMonthYear))) return;
+                if (dateFilterType === 'custom' && customDateGB && ord.date !== customDateGB) return;
+
+                filtCount++;
+                if (ord.status !== 'Returned') {
+                    filtSales += ordTotal;
+                }
+                filtNetSales += ordNet;
+                if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') filtDue += ordDue;
+
+                const modeBadge = (ord.deliveryMode === 'steadfast' || ord.consignmentId)
+                    ? `<span class="badge-courier">Steadfast ${ord.consignmentId ? '#' + escapeHtml(ord.consignmentId) : ''}</span>`
+                    : `<span class="badge-local">Local Sale</span>`;
+                const partialBadge = ord.status === 'Partial Return' ? `<br><span class="badge-partial">Partial Return</span>` : '';
+                const noteBadge = ord.note ? `<br><small style="color:#92400e;">Note: ${escapeHtml(ord.note)}</small>` : '';
+
+                const statusOptions = ['In Review', 'Pending', 'Hold', 'Shipped', 'Delivered', 'Partial Return', 'Returned'];
+                if (!statusOptions.includes(ord.status)) statusOptions.unshift(ord.status);
+                const optionsHtml = statusOptions.map(st => `<option value="${escapeHtml(st)}" ${ord.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${escapeHtml(ord.id)}</strong><br>${modeBadge}${partialBadge}</td>
+                        <td>${escapeHtml(ord.date)}</td>
+                        <td><strong>${escapeHtml(ord.name)}</strong><br><small><a href="tel:${escapeHtml(ord.phone)}" class="quick-phone-link">${escapeHtml(ord.phone)}</a> | ${escapeHtml(ord.address)}</small>${noteBadge}</td>
+                        <td>${escapeHtml(ord.itemsSummary)}</td>
+                        <td>Total: ${escapeHtml(ordTotal)} BDT<br><strong style="color:#1b4332;">COD: ${escapeHtml(ordDue)} BDT</strong><br><small style="color:#10b981; font-weight:700;">Net: ${escapeHtml(ordNet)} BDT</small></td>
+                        <td>
+                            <select class="status-select" onchange="changeStatus(${index}, this.value)">
+                                ${optionsHtml}
+                            </select>
+                        </td>
+                        <td class="action-btns">
+                            <button type="button" class="btn-view" onclick="openOrderDetailPage(${index})">View / Invoice</button>
+                            <button type="button" class="btn-edit" onclick="openEditOrderModal(${index})">Edit</button>
+                            <button type="button" class="btn-remove btn-sm" onclick="deleteOrder(${index})">Del</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('todaySales').innerText = todaySales + ' BDT';
+            document.getElementById('monthSales').innerText = monthSales + ' BDT';
+            document.getElementById('totalOrders').innerText = orders.length;
+            document.getElementById('totalRevenue').innerText = totalSales + ' BDT';
+            document.getElementById('totalDue').innerText = totalDue + ' BDT';
+            document.getElementById('inReviewCount').innerText = inReviewCount;
+            document.getElementById('pendingShippedCount').innerText = pendingShippedCount;
+            document.getElementById('deliveredCount').innerText = deliveredCount;
+            document.getElementById('returnedCount').innerText = returnedCount;
+
+            document.getElementById('filtCount').innerText = filtCount;
+            document.getElementById('filtSales').innerText = filtSales + ' BDT';
+            document.getElementById('filtNetSales').innerText = filtNetSales + ' BDT';
+            document.getElementById('filtDue').innerText = filtDue + ' BDT';
+
+            if (typeof window.updateOriginalSales === 'function') {
+                window.updateOriginalSales();
+            }
+        }
+
+        async function changeStatus(index, newStatus) {
+            orders[index].status = newStatus;
+            updateDashboard();
+            await saveToCloud();
+        }
+
+        document.getElementById('courierFeeDefault').addEventListener('change', function() {
+            localStorage.setItem('tcCourierFeeDefault', String(Math.max(0, Number(this.value) || 0)));
+        });
+
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const deliveryMode = document.getElementById('deliveryMode').value;
+            btn.innerText = deliveryMode === 'steadfast' ? "Booking Steadfast Parcel..." : "Saving Order...";
+            btn.disabled = true;
+
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            const note = document.getElementById('orderNote').value.trim();
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
+            const delivery = parseFloat(document.getElementById('deliveryZone').value) || 0;
+            const rawCodPct = parseFloat(document.getElementById('codPercent').value);
+            const orderCodPercent = Number.isFinite(rawCodPct) && rawCodPct >= 0 ? rawCodPct : 1;
+            const estCourierFee = deliveryMode === 'steadfast' ? Math.max(0, Number(document.getElementById('courierFeeDefault').value) || 0) : 0;
+
+            const itemRows = document.querySelectorAll('.item-row');
+            let subtotal = 0, summaryList = [], itemsList = [];
+
+            itemRows.forEach(row => {
+                const pName = row.querySelector('.prod-name').value.trim();
+                const pPrice = parseFloat(row.querySelector('.prod-price').value) || 0;
+                const pQty = parseInt(row.querySelector('.prod-qty').value, 10) || 1;
+                const lineTotal = pPrice * pQty;
+
+                subtotal += lineTotal;
+                summaryList.push(`${pName} (x${pQty})`);
+                itemsList.push({ name: pName, price: pPrice, qty: pQty, total: lineTotal });
+            });
+
+            const totalBill = Math.max(0, (subtotal - discount) + delivery);
+            const dueAmount = Math.max(0, totalBill - advance);
+            const orderId = generateNextOrderId();
+            const rawDate = document.getElementById('orderDate').value;
+            const today = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB');
+            const itemsSummary = summaryList.join(', ');
+
+            const newOrder = {
+                id: orderId, date: today, name, phone, address, note,
+                deliveryMode, itemsSummary, itemsList, subtotal, discount, delivery,
+                codPercent: orderCodPercent,
+                courierFeeEstimate: estCourierFee,
+                courierActualFee: estCourierFee,
+                courierCodFee: Math.round((totalBill * orderCodPercent) / 100),
+                totalBill, advance, dueAmount, status: 'Pending',
+                consignmentId: '', trackingCode: '', courierStatus: ''
+            };
+
+            if (deliveryMode === 'steadfast') {
+                const apiRes = await bookSteadfastParcel(newOrder);
+                if (apiRes.success) {
+                    newOrder.consignmentId = apiRes.consignment_id;
+                    newOrder.trackingCode = apiRes.tracking_code;
+                    newOrder.courierStatus = apiRes.courier_status;
+                    newOrder.status = mapSteadfastStatus(apiRes.courier_status);
+                    alert(`Steadfast Parcel Booked Successfully!\nConsignment ID: ${apiRes.consignment_id}\nStatus: ${newOrder.status}`);
+                } else {
+                    alert(`Order Saved Locally/Cloud, but Steadfast Auto-Book failed:\n${apiRes.message}`);
+                }
+            }
+
+            orders.unshift(newOrder);
+            window.orders = orders;
+            renderInvoicePreview(newOrder);
+            updateDashboard();
+            await saveToCloud();
+
+            document.getElementById('orderForm').reset();
+            document.getElementById('codPercent').value = '1';
+            document.getElementById('courierFeeDefault').value = localStorage.getItem('tcCourierFeeDefault') || '115';
+            document.getElementById('fraudResultBox').style.display = 'none';
+            btn.disabled = false;
+            handleDeliveryModeChange('steadfast');
+            setDefaultDate();
+        });
+
+        function exportSteadfastCSV() {
+            const pendingOrders = orders.filter(o => o.status === 'Pending' && !o.consignmentId);
+            if (pendingOrders.length === 0) return alert('No unbooked Pending orders to export!');
+            let csv = 'Invoice,Name,Address,Phone,Amount,Note\n';
+            pendingOrders.forEach(o => {
+                const noteText = o.note ? `${o.itemsSummary} | ${o.note}` : o.itemsSummary;
+                csv += `"${o.id}","${o.name}","${o.address}","${o.phone}",${o.dueAmount},"${noteText}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Tortoise_Collective_Courier_Orders.csv';
+            link.click();
+        }
+
+        function backupData() {
+            const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Tortoise_Collective_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+        }
+
+        async function deleteOrder(index) {
+            if (confirm('Delete this order permanently from Cloud?')) {
+                orders.splice(index, 1);
+                window.orders = orders;
+                if (activeDetailIndex === index) {
+                    closeOrderDetailPage();
+                } else if (activeDetailIndex > index) {
+                    activeDetailIndex -= 1;
+                }
+                updateDashboard();
+                await saveToCloud();
+            }
+        }
+
+        (function initOriginalNetSalesBlock() {
+            function findOrdersArray() {
+                if (Array.isArray(window.orders)) return window.orders;
+                if (typeof orders !== "undefined" && Array.isArray(orders)) return orders;
+                return [];
+            }
+            function updateOriginalSales() {
+                const ordersList = findOrdersArray();
+                let netSales = 0;
+                ordersList.forEach(order => {
+                    if (!order) return;
+                    netSales += getOrderNetSales(order);
+                });
+                const netEl = document.getElementById("netAfterDeliveryCodVal");
+                if (netEl) netEl.textContent = `${netSales} BDT`;
+            }
+            window.updateOriginalSales = updateOriginalSales;
+            document.addEventListener("DOMContentLoaded", updateOriginalSales);
+            window.addEventListener("load", updateOriginalSales);
+        })();
+
+        // Stock & Incoming Web Orders Sync
+        (function () {
+          let inventoryMap = {};
+          let incomingMap = {};
+          let confirmingKeys = new Set();
+
+          function slugId(name) {
+            return String(name || 'item').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('p_' + Date.now());
+          }
+
+          function compressImageFile(file, maxSize = 360, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                  const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                  const c = document.createElement('canvas');
+                  c.width = Math.max(1, Math.round(img.width * scale));
+                  c.height = Math.max(1, Math.round(img.height * scale));
+                  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = reject;
+                img.src = reader.result;
+              };
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+          }
+
+          window.saveInventoryProduct = async function () {
+            const name = document.getElementById('invProdName').value.trim();
+            const price = Math.max(0, Number(document.getElementById('invProdPrice').value) || 0);
+            const stock = Math.max(0, parseInt(document.getElementById('invProdStock').value, 10) || 0);
+            let image = document.getElementById('invProdImgUrl').value.trim();
+            const fileInput = document.getElementById('invProdImgFile');
+
+            if (!name) return alert('Product name is required.');
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+              image = await compressImageFile(fileInput.files[0]);
+            }
+
+            const id = slugId(name);
+            await ensureFirebaseAuth();
+
+            const invRecord = { id, name, price, stock, image, updatedAt: Date.now() };
+            const catRecord = { id, name, price, image, inStock: stock > 0, updatedAt: Date.now() };
+
+            await Promise.all([
+              fetch(buildDbEndpoint(`/inventory/${id}.json`), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(invRecord)
+              }),
+              fetch(buildDbEndpoint(`/catalog/${id}.json`), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(catRecord)
+              })
+            ]);
+
+            document.getElementById('invProdName').value = '';
+            document.getElementById('invProdPrice').value = '';
+            document.getElementById('invProdStock').value = '1';
+            document.getElementById('invProdImgUrl').value = '';
+            if (fileInput) fileInput.value = '';
+
+            await loadInventoryAndIncoming();
+            alert(`${name} synced to /inventory & /catalog!`);
+          };
+
+          window.deleteInventoryProduct = async function (id) {
+            if (!confirm('Remove this product from /inventory and /catalog?')) return;
+            await ensureFirebaseAuth();
+            await Promise.all([
+              fetch(buildDbEndpoint(`/inventory/${id}.json`), { method: 'DELETE' }),
+              fetch(buildDbEndpoint(`/catalog/${id}.json`), { method: 'DELETE' })
+            ]);
+            await loadInventoryAndIncoming();
+          };
+
+          function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            if (!tbody) return;
+            const rows = Object.values(inventoryMap || {});
+            tbody.innerHTML = rows.length ? '' : '<tr><td colspan="6">No products in /inventory yet.</td></tr>';
+            rows.forEach((p) => {
+              const stock = Number(p.stock) || 0;
+              const thumb = p.image
+                ? `<img src="${escapeHtml(p.image)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">`
+                : '-';
+              tbody.innerHTML += `
+                <tr>
+                  <td>${thumb}</td>
+                  <td><strong>${escapeHtml(p.name)}</strong></td>
+                  <td>${escapeHtml(p.price)} BDT</td>
+                  <td><strong>${stock}</strong></td>
+                  <td>${stock > 0 ? '<span class="badge-courier">In Stock</span>' : '<span class="badge-local">Stock Out</span>'}</td>
+                  <td><button type="button" class="btn-remove btn-sm" onclick="deleteInventoryProduct('${escapeHtml(p.id)}')">Del</button></td>
+                </tr>
+              `;
+            });
+          }
+
+          function renderIncomingTable() {
+            const tbody = document.getElementById('incomingOrdersBody');
+            const badge = document.getElementById('incomingCountBadge');
+            if (!tbody) return;
+            const entries = Object.entries(incomingMap || {}).filter(([, v]) => v && v.status !== 'Declined' && v.status !== 'Confirmed');
+            if (badge) badge.textContent = entries.length;
+            const tabBadge = document.getElementById('incomingTabBadge');
+            if (tabBadge) tabBadge.textContent = entries.length;
+            tbody.innerHTML = entries.length ? '' : '<tr><td colspan="6">No pending web orders.</td></tr>';
+            entries.forEach(([key, ord]) => {
+              const dt = ord.createdAt ? new Date(ord.createdAt).toLocaleString('en-GB') : '-';
+              tbody.innerHTML += `
+                <tr>
+                  <td>${escapeHtml(dt)}</td>
+                  <td><strong>${escapeHtml(ord.name)}</strong><br><small>${escapeHtml(ord.phone)} | ${escapeHtml(ord.address)}</small></td>
+                  <td>${escapeHtml(ord.itemsSummary || '')}</td>
+                  <td><strong>${escapeHtml(ord.totalBill || 0)} BDT</strong></td>
+                  <td><span class="badge-local">${escapeHtml(ord.status || 'Pending Approval')}</span></td>
+                  <td class="action-btns">
+                    <button type="button" class="btn-gold btn-sm" onclick="confirmIncomingOrder('${escapeHtml(key)}')">Confirm</button>
+                    <button type="button" class="btn-remove btn-sm" onclick="declineIncomingOrder('${escapeHtml(key)}')">Decline</button>
+                  </td>
+                </tr>
+              `;
+            });
+          }
+
+          window.loadInventoryAndIncoming = async function () {
+            if (!isCloudConfigured) return;
+            await ensureFirebaseAuth();
+            const [invRes, incRes] = await Promise.all([
+              fetch(buildDbEndpoint('/inventory.json')),
+              fetch(buildDbEndpoint('/incoming_orders.json'))
+            ]);
+            const invData = await invRes.json();
+            const incData = await incRes.json();
+            inventoryMap = (invData && typeof invData === 'object') ? invData : {};
+            incomingMap = (incData && typeof incData === 'object') ? incData : {};
+            renderInventoryTable();
+            renderIncomingTable();
+          };
+
+          window.confirmIncomingOrder = async function (key) {
+            if (confirmingKeys.has(key)) return;
+            const inc = incomingMap[key];
+            if (!inc) return;
+            confirmingKeys.add(key);
+
+            try {
+              await ensureFirebaseAuth();
+              const itemsList = Array.isArray(inc.itemsList) ? inc.itemsList : [];
+
+              for (const item of itemsList) {
+                const id = item.id || slugId(item.name);
+                const cur = inventoryMap[id];
+                if (cur) {
+                  const nextStock = Math.max(0, (Number(cur.stock) || 0) - (Number(item.qty) || 1));
+                  cur.stock = nextStock;
+                  await Promise.all([
+                    fetch(buildDbEndpoint(`/inventory/${id}/stock.json`), {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(nextStock)
+                    }),
+                    fetch(buildDbEndpoint(`/catalog/${id}/inStock.json`), {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(nextStock > 0)
+                    })
+                  ]);
+                }
+              }
+
+              const subtotal = Number(inc.subtotal) || 0;
+              const delivery = Number(inc.delivery) || 0;
+              const totalBill = Number(inc.totalBill) || (subtotal + delivery);
+              const codPct = (document.getElementById('codPercent') && parseFloat(document.getElementById('codPercent').value)) || 1;
+              const estCourierFee = Math.max(0, Number(localStorage.getItem('tcCourierFeeDefault')) || 115);
+
+              const newOrder = {
+                id: generateNextOrderId(),
+                date: getTodayFormattedGB(),
+                name: inc.name || '',
+                phone: inc.phone || '',
+                address: inc.address || '',
+                note: inc.note || '',
+                deliveryMode: 'steadfast',
+                itemsSummary: inc.itemsSummary || '',
+                itemsList,
+                subtotal,
+                discount: 0,
+                delivery,
+                codPercent: codPct,
+                courierFeeEstimate: estCourierFee,
+                courierActualFee: estCourierFee,
+                courierCodFee: Math.round((totalBill * codPct) / 100),
+                totalBill,
+                advance: 0,
+                dueAmount: totalBill,
+                status: 'Pending',
+                consignmentId: '',
+                trackingCode: '',
+                courierStatus: ''
+              };
+
+              const sfRes = await bookSteadfastParcel(newOrder);
+              if (sfRes && sfRes.success) {
+                newOrder.consignmentId = sfRes.consignment_id;
+                newOrder.trackingCode = sfRes.tracking_code;
+                newOrder.courierStatus = sfRes.courier_status;
+                newOrder.status = mapSteadfastStatus(sfRes.courier_status);
+              }
+
+              orders.unshift(newOrder);
+              window.orders = orders;
+              renderInvoicePreview(newOrder);
+              updateDashboard();
+              await saveToCloud();
+
+              await fetch(buildDbEndpoint(`/incoming_orders/${key}.json`), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'Confirmed', confirmedOrderId: newOrder.id })
+              });
+
+              await loadInventoryAndIncoming();
+              alert(`Confirmed ${newOrder.id}! Stock updated & moved to Orders.`);
+            } finally {
+              confirmingKeys.delete(key);
+            }
+          };
+
+          window.declineIncomingOrder = async function (key) {
+            if (!confirm('Decline this web order without deducting stock?')) return;
+            await ensureFirebaseAuth();
+            await fetch(buildDbEndpoint(`/incoming_orders/${key}.json`), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: 'Declined' })
+            });
+            await loadInventoryAndIncoming();
+          };
+
+          const prevSync = window.syncFromCloud;
+          window.syncFromCloud = async function () {
+            await prevSync();
+            await loadInventoryAndIncoming();
+          };
+        })();
+
+        // ==========================================
+        // CLEAN TAB VIEW SWITCHING (NO LOGIC CHANGED)
+        // ==========================================
+        (function () {
+            const TAB_KEY = 'tc_active_admin_tab';
+
+            window.switchAdminTab = function (tabName) {
+                const sections = {
+                    overview: document.querySelector('.grid'),
+                    stock: document.getElementById('stockCatalogCard'),
+                    incoming: document.getElementById('incomingOrdersCard'),
+                    orders: document.getElementById('ordersHistoryCard')
+                };
+
+                const validTab = sections[tabName] ? tabName : 'overview';
+
+                Object.entries(sections).forEach(([key, el]) => {
+                    if (!el) return;
+                    if (key === validTab) el.classList.remove('admin-tab-hidden');
+                    else el.classList.add('admin-tab-hidden');
+                });
+
+                document.querySelectorAll('#adminTabBar .admin-tab-btn').forEach((btn) => {
+                    if (btn.getAttribute('data-tab') === validTab) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+
+                try {
+                    localStorage.setItem(TAB_KEY, validTab);
+                } catch (e) {}
+            };
+
+            function syncIncomingTabBadge() {
+                const src = document.getElementById('incomingCountBadge');
+                const dst = document.getElementById('incomingTabBadge');
+                if (src && dst) dst.textContent = src.textContent || '0';
+            }
+
+            const prevLoadInv = window.loadInventoryAndIncoming;
+            if (typeof prevLoadInv === 'function') {
+                window.loadInventoryAndIncoming = async function () {
+                    await prevLoadInv();
+                    syncIncomingTabBadge();
+                };
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const savedTab = localStorage.getItem(TAB_KEY) || 'overview';
+                window.switchAdminTab(savedTab);
+                syncIncomingTabBadge();
+            });
+        })();
+    </script>
+</body>
+</html>
