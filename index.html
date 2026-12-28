@@ -500,7 +500,7 @@
         .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
         .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
-        /* Print Styles (Full-page A4 layout without shrinking, safe against 2-page clip) */
+        /* Print Styles (Full-Page A4 Locked) */
         @page {
             size: A4 portrait;
             margin: 6mm;
@@ -508,11 +508,11 @@
         @media print {
             html, body {
                 width: 100% !important;
-                height: auto !important;
-                min-height: 0 !important;
+                height: 284mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #ffffff !important;
+                overflow: hidden !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -522,20 +522,22 @@
             #printWrapper {
                 display: block !important;
                 width: 100% !important;
-                height: auto !important;
+                height: 284mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #ffffff !important;
             }
             #printWrapper .invoice-box {
-                display: block !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
                 position: relative !important;
                 width: 100% !important;
                 max-width: 196mm !important;
-                min-height: auto !important;
-                height: auto !important;
+                min-height: 282mm !important;
+                height: 282mm !important;
                 margin: 0 auto !important;
-                padding: 10mm 11mm !important;
+                padding: 12mm 13mm !important;
                 border: 2px solid #1b4332 !important;
                 border-radius: 8px !important;
                 box-shadow: none !important;
@@ -553,150 +555,95 @@
                 z-index: 1 !important;
             }
             #printWrapper .inv-watermark img {
-                width: 280px !important;
-                max-width: 280px !important;
-                max-height: 280px !important;
+                width: 310px !important;
+                max-width: 310px !important;
+                max-height: 310px !important;
                 opacity: 0.12 !important;
                 transform: rotate(-12deg) !important;
             }
             #printWrapper .inv-top {
-                padding-bottom: 11px !important;
-                margin-bottom: 12px !important;
+                padding-bottom: 14px !important;
+                margin-bottom: 16px !important;
                 border-bottom: 2.5px solid #c59b27 !important;
             }
             #printWrapper .inv-logo {
-                width: 68px !important;
-                height: 68px !important;
+                width: 72px !important;
+                height: 72px !important;
             }
             #printWrapper .inv-brand-text h3 {
-                font-size: 20px !important;
+                font-size: 21px !important;
             }
             #printWrapper .inv-brand-text p {
-                font-size: 12px !important;
+                font-size: 12.5px !important;
             }
             #printWrapper .inv-meta h4 {
-                font-size: 20px !important;
+                font-size: 21px !important;
             }
             #printWrapper .inv-meta p {
-                font-size: 13px !important;
+                font-size: 13.5px !important;
             }
             #printWrapper .inv-customer {
-                padding: 11px 13px !important;
-                font-size: 13px !important;
-                line-height: 1.55 !important;
-                margin-bottom: 12px !important;
+                padding: 13px 15px !important;
+                font-size: 14px !important;
+                line-height: 1.7 !important;
+                margin-bottom: 16px !important;
             }
             #printWrapper .inv-table {
-                margin: 10px 0 auto 0 !important;
+                margin: 12px 0 auto 0 !important;
             }
             #printWrapper .inv-table th {
                 background: #1b4332 !important;
                 color: #ffffff !important;
-                padding: 9px 12px !important;
-                font-size: 13px !important;
+                padding: 10px 12px !important;
+                font-size: 13.5px !important;
             }
             #printWrapper .inv-table td {
-                padding: 7px 10px !important;
-                font-size: 12.5px !important;
+                padding: 10px 12px !important;
+                font-size: 13.5px !important;
                 border-bottom: 1px solid #cbd5e1 !important;
             }
             #printWrapper .inv-total {
-                margin-top: 14px !important;
-                font-size: 13.5px !important;
-                line-height: 1.75 !important;
+                margin-top: 18px !important;
+                font-size: 14.5px !important;
+                line-height: 1.9 !important;
             }
             #printWrapper .cod-box {
-                font-size: 16px !important;
-                padding: 8px 16px !important;
-                margin-top: 8px !important;
+                font-size: 17px !important;
+                padding: 9px 18px !important;
+                margin-top: 10px !important;
             }
             #printWrapper .inv-footer {
-                margin-top: 14px !important;
-                padding-top: 10px !important;
-                font-size: 11.5px !important;
+                margin-top: 18px !important;
+                padding-top: 12px !important;
+                font-size: 12.5px !important;
                 border-top: 1.5px dashed #94a3b8 !important;
             }
         }
         #printWrapper { display: none; }
 
-        /* Adaptive performance and compact mobile navigation */
+        /* Adaptive performance and compact mobile navigation (rounded shapes kept) */
         .admin-tab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .admin-tab-btn { min-width: 0; min-height: 44px; line-height: 1.25; }
         .card, .stat-card, .admin-tab-btn { will-change: auto; }
         @media (max-width: 650px) {
-            body {
-                padding: 10px 10px calc(24px + env(safe-area-inset-bottom));
-                background: radial-gradient(circle at top, #dce7e1 0%, var(--bg) 45%);
-            }
-            header {
-                padding: 14px;
-                border-radius: 16px;
-                gap: 10px;
-            }
-            .brand-info h1 { font-size: 16px; }
-            .brand-logo-header { width: 46px; height: 46px; }
-            .header-actions {
-                width: 100%;
-                display: flex;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                gap: 8px;
-                padding-bottom: 4px;
-                scrollbar-width: none;
-                -webkit-overflow-scrolling: touch;
-            }
-            .header-actions::-webkit-scrollbar { display: none; }
-            .header-actions button {
-                flex: 0 0 auto;
-                white-space: nowrap;
-                min-height: 40px;
-                border-radius: 999px;
-            }
+            body { padding: 10px 10px calc(20px + env(safe-area-inset-bottom)); }
+            header { border-radius: 16px; }
+            .header-actions { width: 100%; }
+            .header-actions button { border-radius: 999px; }
             .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-            .stat-card {
-                padding: 11px;
-                border-radius: 14px;
-                animation: mobileCardRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-            }
+            .stat-card { padding: 10px; border-radius: 14px; }
             .stat-card p { font-size: 15px; overflow-wrap: anywhere; }
-            .admin-tab-bar {
-                position: sticky;
-                top: 6px;
-                z-index: 50;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 7px;
-                padding: 7px;
-                border-radius: 16px;
-                background: rgba(255, 255, 255, 0.92);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border: 1px solid rgba(27, 67, 50, 0.12);
-            }
-            .admin-tab-btn {
-                padding: 10px 7px;
-                font-size: 12px;
-                min-height: 46px;
-                border-radius: 12px;
-                font-weight: 700;
-            }
-            .card {
-                padding: 15px;
-                border-radius: 16px;
-                border: 1px solid rgba(15, 23, 42, 0.06);
-                animation: mobileCardRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-            }
+            .admin-tab-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 16px; }
+            .admin-tab-btn { padding: 9px 6px; font-size: 12px; min-height: 44px; border-radius: 12px; }
+            .card { border-radius: 16px; }
             .history-controls, .filter-group { align-items: stretch; }
             .search-box, .filter-select { width: 100%; min-width: 0; }
             .history-section { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-            .modal-card { padding: 15px; max-height: 88dvh; }
-        }
-        @keyframes mobileCardRise {
-            from { opacity: 0; transform: translate3d(0, 12px, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
+            .modal-card { padding: 14px; max-height: 88dvh; border-radius: 16px; }
         }
         @media (max-width: 380px) {
             body { padding: 6px; }
-            .admin-tab-btn { font-size: 11px; padding: 9px 5px; }
+            .admin-tab-btn { font-size: 11px; padding: 8px 5px; }
             .pin-dots { gap: 10px; }
             .pin-dot { width: 12px; height: 12px; }
             .keypad-grid { gap: 8px; }
@@ -2820,86 +2767,29 @@
         }
 
         function triggerPrintWithElement(htmlString, invIdText, custNameText) {
+            const printWrapper = document.getElementById('printWrapper');
+            printWrapper.innerHTML = htmlString;
+
             const cleanId = String(invIdText || 'INV').replace('#', '').trim();
             const cleanName = String(custNameText || 'Customer').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
-            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const originalTitle = document.title;
+            document.title = `Invoice_${cleanId}_${cleanName}`;
 
-            // PC: keep exact existing full-page A4 print layout
-            if (!isIOS) {
-                const printWrapper = document.getElementById('printWrapper');
-                printWrapper.innerHTML = htmlString;
-
-                const originalTitle = document.title;
-                document.title = `Invoice_${cleanId}_${cleanName}`;
-
-                let cleaned = false;
-                const cleanup = () => {
-                    if (cleaned) return;
-                    cleaned = true;
-                    document.title = originalTitle;
-                    printWrapper.innerHTML = '';
-                    window.removeEventListener('afterprint', cleanup);
-                };
-                window.addEventListener('afterprint', cleanup);
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        window.print();
-                        setTimeout(cleanup, 5000);
-                    });
-                });
-                return;
-            }
-
-            // iPhone: instant isolated iframe print (avoids lag & 2-page break)
-            const oldFrame = document.getElementById('iosPrintFrame');
-            if (oldFrame) oldFrame.remove();
-
-            const frame = document.createElement('iframe');
-            frame.id = 'iosPrintFrame';
-            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
-            document.body.appendChild(frame);
-
-            const doc = frame.contentWindow.document;
-            doc.open();
-            doc.write(`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Invoice_${cleanId}_${cleanName}</title>
-<style>
-  @page { size: A4 portrait; margin: 8mm; }
-  * { box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Arial, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body { margin: 0; padding: 0; background: #fff; color: #1e293b; }
-  .invoice-box { position: relative; width: 100%; border: 2px solid #1b4332; border-radius: 8px; padding: 18px; background: #fff; page-break-inside: avoid; break-inside: avoid; }
-  .invoice-box > *:not(.inv-watermark) { position: relative; z-index: 2; }
-  .inv-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; pointer-events: none; }
-  .inv-watermark img { width: 220px; opacity: 0.11; transform: rotate(-12deg); }
-  .inv-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #c59b27; padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
-  .inv-brand { display: flex; align-items: center; gap: 10px; }
-  .inv-logo { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid #c59b27; object-fit: contain; padding: 2px; background: #fff; }
-  .inv-brand-text h3 { margin: 0; font-size: 17px; color: #1b4332; }
-  .inv-brand-text p { margin: 2px 0; font-size: 11px; color: #475569; }
-  .inv-meta { text-align: right; }
-  .inv-meta h4 { margin: 0; font-size: 17px; color: #c59b27; }
-  .inv-meta p { margin: 2px 0 0; font-size: 12px; }
-  .inv-customer { background: #f8fafc; padding: 10px 12px; border-radius: 6px; font-size: 12.5px; line-height: 1.55; border-left: 4px solid #1b4332; margin-bottom: 12px; }
-  .inv-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-  .inv-table th { background: #1b4332; color: #fff; padding: 7px 9px; text-align: left; font-size: 12px; }
-  .inv-table td { border-bottom: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; font-size: 12px; }
-  .inv-total { text-align: right; font-size: 13px; line-height: 1.7; margin-top: 10px; }
-  .cod-box { display: inline-block; margin-top: 6px; padding: 6px 12px; border-radius: 6px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #1b4332; font-weight: 700; font-size: 14.5px; }
-  .inv-footer { text-align: center; margin-top: 14px; padding-top: 8px; border-top: 1px dashed #94a3b8; font-size: 11px; color: #475569; }
-</style>
-</head>
-<body>${htmlString}</body>
-</html>`);
-            doc.close();
-
-            frame.onload = () => {
-                frame.contentWindow.focus();
-                frame.contentWindow.print();
-                setTimeout(() => frame.remove(), 3000);
+            let cleaned = false;
+            const cleanup = () => {
+                if (cleaned) return;
+                cleaned = true;
+                document.title = originalTitle;
+                printWrapper.innerHTML = '';
+                window.removeEventListener('afterprint', cleanup);
             };
+            window.addEventListener('afterprint', cleanup);
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    window.print();
+                    setTimeout(cleanup, 5000);
+                });
+            });
         }
 
         function printSinglePageInvoice() {
