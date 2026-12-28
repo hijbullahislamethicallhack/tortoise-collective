@@ -500,10 +500,10 @@
         .modal-card h3 { margin: 0 0 10px; color: var(--primary); }
         .edit-item-row { display: grid; grid-template-columns: 2fr 1fr 0.7fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
-        /* Print Styles */
+        /* Print Styles (Full-page A4 layout without shrinking, safe against 2-page clip) */
         @page {
             size: A4 portrait;
-            margin: 5mm;
+            margin: 6mm;
         }
         @media print {
             html, body {
@@ -523,20 +523,20 @@
                 display: block !important;
                 width: 100% !important;
                 height: auto !important;
-                min-height: 0 !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #ffffff !important;
             }
             #printWrapper .invoice-box {
-                display: block !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
                 position: relative !important;
                 width: 100% !important;
+                min-height: 276mm !important;
                 height: auto !important;
-                min-height: 0 !important;
-                max-height: none !important;
                 margin: 0 auto !important;
-                padding: 8mm 9mm !important;
+                padding: 12mm 13mm !important;
                 border: 2px solid #1b4332 !important;
                 border-radius: 8px !important;
                 box-shadow: none !important;
@@ -561,8 +561,8 @@
                 transform: rotate(-12deg) !important;
             }
             #printWrapper .inv-top {
-                padding-bottom: 7px !important;
-                margin-bottom: 8px !important;
+                padding-bottom: 11px !important;
+                margin-bottom: 12px !important;
                 border-bottom: 2.5px solid #c59b27 !important;
             }
             #printWrapper .inv-logo {
@@ -582,29 +582,29 @@
                 font-size: 13px !important;
             }
             #printWrapper .inv-customer {
-                padding: 8px 10px !important;
-                font-size: 12px !important;
-                line-height: 1.4 !important;
-                margin-bottom: 8px !important;
+                padding: 11px 13px !important;
+                font-size: 13px !important;
+                line-height: 1.55 !important;
+                margin-bottom: 12px !important;
             }
             #printWrapper .inv-table {
-                margin: 8px 0 0 0 !important;
+                margin: 10px 0 auto 0 !important;
             }
             #printWrapper .inv-table th {
                 background: #1b4332 !important;
                 color: #ffffff !important;
-                padding: 10px 12px !important;
+                padding: 9px 12px !important;
                 font-size: 13px !important;
             }
             #printWrapper .inv-table td {
-                padding: 6px 9px !important;
-                font-size: 11.5px !important;
+                padding: 7px 10px !important;
+                font-size: 12.5px !important;
                 border-bottom: 1px solid #cbd5e1 !important;
             }
             #printWrapper .inv-total {
-                margin-top: 9px !important;
-                font-size: 12px !important;
-                line-height: 1.5 !important;
+                margin-top: 14px !important;
+                font-size: 13.5px !important;
+                line-height: 1.75 !important;
             }
             #printWrapper .cod-box {
                 font-size: 16px !important;
@@ -612,14 +612,13 @@
                 margin-top: 8px !important;
             }
             #printWrapper .inv-footer {
-                margin-top: 9px !important;
-                padding-top: 7px !important;
-                font-size: 10.5px !important;
+                margin-top: 14px !important;
+                padding-top: 10px !important;
+                font-size: 11.5px !important;
                 border-top: 1.5px dashed #94a3b8 !important;
             }
         }
         #printWrapper { display: none; }
-
 
         /* Adaptive performance and compact mobile navigation */
         .admin-tab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1385,7 +1384,6 @@
         let firebaseIdToken = '';
         let authPromise = null;
         let isInitialSyncDone = false;
-        // Serialize full-array writes so overlapping saves cannot finish out of order.
         let cloudSaveQueue = Promise.resolve();
 
         let orders = JSON.parse(localStorage.getItem('tc_orders')) || [];
@@ -2056,8 +2054,6 @@
                     const cloudOrders = (Array.isArray(data) ? data : Object.values(data)).filter(Boolean);
                     const localOrders = Array.isArray(orders) ? orders.filter(Boolean) : [];
                     const cloudIds = new Set(cloudOrders.map(o => String(o.id || '')).filter(Boolean));
-                    // Cloud remains canonical for matching IDs; retain local-only orders
-                    // that may have been created while offline or before the first sync.
                     const localOnlyOrders = localOrders.filter(o => !o.id || !cloudIds.has(String(o.id)));
                     orders = [...cloudOrders, ...localOnlyOrders];
                     window.orders = orders;
@@ -2090,8 +2086,6 @@
                 try {
                     badge.innerText = "Saving to Cloud...";
                     await ensureFirebaseAuth();
-                    // Snapshot only when this queued save starts, so it includes the
-                    // latest in-memory changes made while an earlier save was running.
                     const payload = JSON.stringify(orders);
                     const res = await fetch(buildDbEndpoint('/orders.json'), {
                         method: 'PUT',
@@ -2320,7 +2314,6 @@
         }
 
         function computeOrderNetSales(totalBill, courierFee, codPercent, status) {
-            // Sales are recognized only after delivery; Partial Return counts the kept items.
             if (status !== 'Delivered' && status !== 'Partial Return') return 0;
             const bill = Math.max(0, Number(totalBill) || 0);
             const fee = Math.max(0, Number(courierFee) || 0);
@@ -2401,8 +2394,6 @@
                     addEditItemRow(item.name, item.price, item.qty);
                 });
             } else {
-                // Legacy orders stored only totalBill; reverse the existing delivery/discount
-                // components so saving the edit does not add delivery twice.
                 const legacyItemValue = Math.max(0, (Number(ord.totalBill) || 0) - (Number(ord.delivery) || 0) + (Number(ord.discount) || 0));
                 addEditItemRow(ord.itemsSummary, legacyItemValue, 1);
             }
@@ -2865,7 +2856,6 @@
                 if (ord.status !== 'Returned') {
                     filtSales += ordTotal;
                 }
-                // getOrderNetSales returns zero until Delivered / Partial Return.
                 filtNetSales += ordNet;
                 if (ord.status !== 'Delivered' && ord.status !== 'Partial Return' && ord.status !== 'Returned') filtDue += ordDue;
 
